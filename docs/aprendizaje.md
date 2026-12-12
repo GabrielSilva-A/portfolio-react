@@ -1,0 +1,36 @@
+# Portfolio V2 — Registro de aprendizaje
+Fecha: 12/12/2026.
+Objetivo: comprender cómo se integran las tecnologías y justificar su elección según el problema.
+## Etapa 1 — Evidencia y conceptos
+| Concepto | Aplicación práctica |
+|---|---|
+| Git y ramas | portfolio-v2 aislada de main; commits incrementales |
+| Dependencias directas/transitivas | npm ls, package.json y package-lock.json |
+| Reproducibilidad | npm ci conserva el árbol bloqueado |
+| SemVer | Actualizaciones compatibles primero; migraciones mayores aisladas |
+| Auditoría | 12 → 7 → 5 → 4 → 2 → 0 alertas reportadas |
+| CommonJS y ESM | require/module.exports frente a import/export default; configuración .mjs |
+| Bundling | Vite transforma código y genera client/dist |
+| CI/CD | GitHub Actions compila y publica artefactos |
+| Secretos | .gitignore evita incorporar .env; no elimina secretos previamente versionados |
+| Procesos y puertos | Express 3001, Vite 5173; Ctrl+C detiene servidores |
+| HTTP y proxy | GET directo y a través de Vite devuelven el mismo contenido |
+| Runtime y LTS | engines declara compatibilidad; NVM es opcional |
+| Requerimientos | RF, RN, RNF y CA permiten trazabilidad |
+## Evidencia registrada
+Commits conocidos: 6b4fa9b (correcciones compatibles), db903aa (gitignore/dist), 5d43142 (backend), 4b8bdca (Router 7), d212112 (Vite 8). El diff posterior mostró conversión ESM y corrección de base aún locales en ese momento; confirmar commit final.
+Build Vite 8 exitoso; auditorías completas y de producción sin alertas en la ejecución informada. Prueba JSON de Nodemailer no equivale a SMTP real. GET directo y proxy verificados. Las mediciones de arranque individuales no son benchmarks.
+## Decisiones de aprendizaje
+Conservar React 18 y Express 4 mientras resuelvan el problema. No instalar NVM ahora. No introducir TypeScript, Docker, colas o microservicios por moda; evaluar cuando exista una necesidad. Documentar deuda sin bloquear el desarrollo local.
+## Próxima práctica: etapa 2
+Comprender cohesión y acoplamiento; identificar responsabilidades en App.jsx; extraer componentes y páginas sin cambiar comportamiento; estudiar Repository y separar acceso a datos de HTTP.
+## Plantilla para nuevas entradas
+- Fecha y etapa:
+- Problema:
+- Concepto estudiado:
+- Alternativas:
+- Decisión y justificación:
+- Implementación:
+- Evidencia de pruebas:
+- Limitaciones y aprendizaje transferible:
+- Commit:
