@@ -1,1 +1,20 @@
-node_modules
+# Dependencias
+node_modules/
+
+# Archivos generados durante la compilacion
+client/dist/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Archivos de registro
+*.log
+
+# Resultados de pruebas
+coverage/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
