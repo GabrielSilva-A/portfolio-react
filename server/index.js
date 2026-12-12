@@ -1,23 +1,7 @@
-const express = require('express');
-const path = require('path');
-const apiRoutes = require('./routes/api');
+﻿const app = require('./app');
 
-const app = express();
 const port = process.env.PORT || 3001;
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-app.use('/api', apiRoutes);
-
-if (process.env.NODE_ENV === 'production') {
-  const distPath = path.join(__dirname, '..', 'client', 'dist');
-  app.use(express.static(distPath));
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(distPath, 'index.html'));
-  });
-}
-
 app.listen(port, () => {
-  console.log(`🚀 Servidor Express corriendo en http://localhost:${port}`);
+  console.log(`Servidor Express corriendo en http://localhost:${port}`);
 });
