@@ -1,0 +1,58 @@
+# Portfolio V2 — Roadmap
+Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Total: 50–79 horas.
+| Etapa | Horas | Estado |
+|---|---:|---|
+| 1 Preparación | 2–3 | En curso |
+| 2 Arquitectura | 4–6 | Pendiente |
+| 3 Persistencia | 5–8 | Pendiente |
+| 4 Backend | 6–9 | Pendiente |
+| 5 Seguridad | 4–6 | Pendiente |
+| 6 Administración | 8–12 | Pendiente |
+| 7 Multimedia | 3–5 | Pendiente |
+| 8 Portfolio público | 6–10 | Pendiente |
+| 9 Calidad | 5–8 | Pendiente |
+| 10 Infraestructura | 4–7 | Pendiente |
+| 11 Observabilidad | 3–5 | Pendiente |
+
+## 1. Preparación
+- [x] 1.1 Rama portfolio-v2.
+- [x] 1.2 Auditoría y actualización incremental de dependencias.
+- [ ] 1.3 Validación: build y GET directo/proxy confirmados; regresión visual y SMTP pendientes.
+- [ ] 1.4 Requerimientos: documento elaborado, validar alcance.
+- [ ] 1.5 Documentación técnica: revisar documentos iniciales.
+- [ ] 1.6 Entorno: gitignore aplicado; .env.example y paridad de runtime pendientes. NVM opcional, aplazado.
+- [ ] 1.7 Cierre: registrar pendientes, verificar rama limpia y baseline.
+Salida: base reproducible, alcance y deuda documentados.
+## 2. Reestructuración arquitectónica
+Separar App.jsx en páginas, componentes y layout; organizar estilos y servicios; extraer repositorio estático; separar rutas, controladores y servicios; manejo de errores; evaluar TypeScript progresivo; pruebas de regresión.
+Salida: mismas rutas, apariencia y contrato HTTP, sin introducir base de datos.
+Aprendizaje: cohesión, acoplamiento, Repository y separación de responsabilidades.
+## 3. Diseño y persistencia
+Identificar entidades, diagrama ER, PK/FK, normalización, comparar JSON/SQLite/PostgreSQL/MongoDB/CMS, elegir motor y proveedor, migraciones SQL, seed, restricciones, índices y respaldo.
+Salida: esquema reproducible y datos existentes migrados sin duplicaciones ni pérdida.
+## 4. Backend dinámico
+Conexión, repositorios dinámicos, servicios, CRUD, validación, estados HTTP, OpenAPI, pruebas de API y retirada gradual de datos estáticos. Conservar GET /api/portfolio. Proponer recursos específicos y rutas admin; no exponer escrituras antes de etapa 5.
+Salida: consultas persistentes y contratos verificados.
+## 5. Autenticación y seguridad
+Evaluar proveedor o implementación propia; login/logout, identidad administrativa, sesiones, autorización backend, guards frontend, permisos DB, protección de contacto y pruebas negativas. Sin registro público.
+Salida: acceso no autorizado rechazado y borradores protegidos.
+## 6. Panel administrativo
+Layout, dashboard, formularios, CRUD de perfil/proyectos/tecnologías/habilidades/experiencia/educación, relaciones, borradores y publicación; confirmaciones y errores. Orden, destacados y preview según prioridad.
+Salida: publicar un proyecto sin modificar código ni desplegar. RF-11 a RF-18 y RF-21/22.
+## 7. Multimedia
+Evaluar almacenamiento de objetos, carga y galerías, certificados, CV, límites de tipo/tamaño, permisos y eliminación consistente.
+Salida: archivos accesibles según permisos y referencias válidas.
+## 8. Portfolio público
+Identidad, home, catálogo, detalle de casos, filtros, timeline, responsive, accesibilidad, SEO y estados de carga/error/vacío.
+Salida: presentación profesional y navegación verificadas. RF-01 a RF-10 según alcance.
+## 9. Calidad
+Pruebas desde las primeras etapas; consolidar unitarias, integración, API y E2E; escenarios de permisos, publicación, errores, accesibilidad y rendimiento. Evaluar Vitest, Supertest, React Testing Library, Postman y Playwright.
+Salida: criterios CA-01 a CA-10 verificados y regresiones documentadas.
+## 10. Infraestructura
+Entornos, variables, procesos, redes, evaluar Docker/Compose, CI/CD, HTTPS, dominio, Render/Pages y rollback. Alinear runtime antes de publicar.
+Salida: despliegue reproducible y recuperación ensayada.
+## 11. Observabilidad y mantenimiento
+Logs estructurados sin secretos, health endpoint, fallos de DB, monitoreo, backups/restauración, procedimientos y revisión de arquitectura.
+Salida: diagnóstico y recuperación documentados.
+## Método
+Problema → concepto → alternativas → decisión → implementación → pruebas → reflexión → commit. Revisar estimaciones al cerrar cada etapa. Multimedia avanzada y mejoras de presentación no bloquean el MVP.
