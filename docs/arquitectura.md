@@ -1,6 +1,7 @@
 # Portfolio V2 — Arquitectura
 Actualizado el 13/12/2026. El repositorio estático está implementado. La persistencia en PostgreSQL sigue pendiente.
 ## Situación actual
+App.jsx coordina la carga, las rutas y el estado de contacto. Las cuatro páginas viven en client/src/pages. Navbar, Footer y ProjectCard se comparten desde client/src/components.
 React 18.3.1, React Router 7.18.7, Vite 8.4.2, Express 4.22.3 y Nodemailer 10.6.6. Node 26.13.1 local. El frontend consulta GET /api/portfolio; Express devuelve datos estáticos. Existe una copia local de los datos como fallback. POST /api/contact delega el envío a Nodemailer.
 ```mermaid
 flowchart LR
@@ -13,7 +14,7 @@ flowchart LR
  F --> G[SMTP]
  A -. fallback .-> H[Datos locales]
 ```
-Problemas: App.jsx concentra páginas y componentes; contenido duplicado y acoplado al código; enlaces github_url contienen demos; no hay persistencia ni administración.
+Problemas: contenido duplicado y acoplado al código; enlaces github_url contienen demos; no hay persistencia ni administración.
 ## Arquitectura objetivo
 Monolito modular, con frontend público y administrativo, API y persistencia. Mantener React y Express; no introducir microservicios sin necesidad.
 ```mermaid

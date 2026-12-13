@@ -26,7 +26,9 @@ Salida: base reproducible, alcance y deuda documentados.
 ## 2. Reestructuración arquitectónica
 - [x] Extraer el acceso a los datos estáticos de GET /api/portfolio y verificar CA-10 en Express y Vite.
 
-Separar App.jsx en páginas, componentes y layout; organizar estilos y servicios; separar rutas, controladores y servicios; manejo de errores; evaluar TypeScript progresivo; pruebas de regresión.
+- [x] Separar App.jsx en páginas y componentes compartidos.
+
+Pendiente de la etapa 2. Organizar estilos y servicios; separar rutas, controladores y servicios; manejo de errores; evaluar TypeScript progresivo; pruebas de regresión.
 Salida: mismas rutas, apariencia y contrato HTTP, sin introducir base de datos.
 Aprendizaje: cohesión, acoplamiento, Repository y separación de responsabilidades.
 ## 3. Diseño y persistencia

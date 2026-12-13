@@ -47,3 +47,9 @@ Comprender cohesión y acoplamiento; identificar responsabilidades en App.jsx; e
 El controlador de GET /api/portfolio espera el resultado de portfolioRepository.getPortfolio() y lo convierte en una respuesta HTTP. El repositorio encapsula la lectura de portfolioData.js. El contrato asíncrono permite incorporar consultas a PostgreSQL más adelante y conservar el formato que recibe React.
 
 API-011 protege la respuesta exitosa. API-014 simula un rechazo del repositorio y comprueba que el cliente recibe un mensaje genérico y estado 500. Verificamos directamente Express y el proxy de Vite porque la copia local del frontend puede ocultar fallos de la API.
+
+## Misión 004 — Composición en React
+
+App conserva el estado del envío para que el resultado siga visible al volver a Contacto. Las props son datos o funciones que el componente padre entrega a sus hijos. Home elige los primeros tres proyectos y Projects recorre el catálogo completo. Ambos pasan cada proyecto y su posición a ProjectCard para dibujar la misma tarjeta.
+
+Vitest ejecuta tres pruebas de React con renderToStaticMarkup y StaticRouter. Estas funciones generan HTML para comprobar listas y enlaces sin navegador. Para verificar la interacción se compararon por separado las cuatro rutas en Chromium a 390 × 844 y 1440 × 900. Las ocho capturas y el HTML coincidieron antes y después con recursos externos bloqueados. El envío se simuló y se verificó el mensaje al salir y volver a Contacto.

@@ -34,10 +34,10 @@ Propuesta para RN-08 pendiente de validación con Gabriel. Exigir título, descr
 
 ## Estado técnico y próximos cambios
 
-Las misiones 002 y 003 cubrieron el contrato de GET /api/portfolio, el contacto simulado y la extracción de la lectura estática. Las 14 pruebas pasaron localmente. La respuesta de Express y del proxy de Vite se mantuvo idéntica.
+Las misiones 002 y 003 cubrieron el contrato de GET /api/portfolio, el contacto simulado y la extracción de la lectura estática. La misión 004 separó las páginas y los componentes compartidos. Pasaron 14 pruebas de API y 3 de React localmente. La respuesta de Express y del proxy de Vite se mantuvo idéntica.
 
 1. Confirmar CI, la referencia visual y las diferencias de configuración entre entornos.
-2. Separar las páginas de App.jsx en la etapa 2 conservando las rutas, la apariencia y el estado del formulario. Reservar PostgreSQL para la etapa 3.
+2. Revisar los estilos y la gestión de errores del formulario por separado. Reservar PostgreSQL para la etapa 3.
 3. Antes de publicar la versión dinámica, definir dónde corre Express y cómo lo consulta React. El cliente actual en github.io omite la API. Probar con un navegador independiente que publicar y ocultar no requiere despliegue.
 
 ## Método de aprendizaje y futura delegación
