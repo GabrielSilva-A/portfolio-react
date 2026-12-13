@@ -1,0 +1,9 @@
+.contact-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 1rem; align-items: start; }
+.contact-card, .form-card { padding: 1.2rem; }
+.contact-card { height: fit-content; }
+form { display: flex; flex-direction: column; gap: 0.8rem; }
+input, textarea { width: 100%; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(2,6,23,0.75); color: white; font: inherit; }
+input::placeholder, textarea::placeholder { color: #94a3b8; }
+.form-status { color: #86efac; margin: 0; }
+.form-status[role="alert"] { color: #fda4af; }
+.form-card button:disabled { cursor: wait; opacity: 0.75; transform: none; }

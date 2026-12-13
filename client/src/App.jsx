@@ -8,32 +8,58 @@ import About from './pages/About';
 import Projects from './pages/Projects';
 import Contact from './pages/Contact';
 
+const emptyDraft = { name: '', email: '', subject: '', message: '' };
+
 function App() {
   const [data, setData] = useState(null);
   const [formStatus, setFormStatus] = useState(null);
 
+  const [draft, setDraft] = useState(emptyDraft);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    async function loadPortfolio() {
-      const json = await getPortfolioData();
-      setData(json);
-    }
+    const controller = new AbortController();
+    getPortfolioData(controller.signal)
+      .then(portfolio => {
+        if (!controller.signal.aborted) setData(portfolio);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadFailed(true);
+      });
+    return () => controller.abort();
+  }, [attempt]);
 
-    loadPortfolio();
-  }, []);
-
-  if (!data) {
-    return <div className="loading">Cargando portfolio...</div>;
+  if (loadFailed) {
+    return (
+      <main className="loading load-error">
+        <p role="alert">No pudimos cargar el portfolio.</p>
+        <button className="btn btn-primary" onClick={() => {
+          setLoadFailed(false);
+          setAttempt(value => value + 1);
+        }}>Reintentar</button>
+      </main>
+    );
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const payload = Object.fromEntries(formData.entries());
+  if (!data) {
+    return <div className="loading" role="status">Cargando portfolio...</div>;
+  }
 
-    const result = await submitContactForm(payload);
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setDraft(previous => ({ ...previous, [name]: value }));
+    setFormStatus(null);
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (formStatus?.pending) return;
+    setFormStatus({ pending: true });
+    const result = await submitContactForm(draft);
+    if (result.success) setDraft(emptyDraft);
     setFormStatus(result);
-    e.target.reset();
-  };
+  }
 
   return (
     <>
@@ -44,7 +70,7 @@ function App() {
           <Route path="/" element={<Home data={data} />} />
           <Route path="/about" element={<About data={data} />} />
           <Route path="/projects" element={<Projects data={data} />} />
-          <Route path="/contact" element={<Contact data={data} onSubmit={handleSubmit} formStatus={formStatus} />} />
+          <Route path="/contact" element={<Contact data={data} draft={draft} onChange={handleChange} onSubmit={handleSubmit} formStatus={formStatus} />} />
         </Routes>
       </main>
 

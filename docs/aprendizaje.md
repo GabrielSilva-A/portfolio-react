@@ -53,3 +53,11 @@ API-011 protege la respuesta exitosa. API-014 simula un rechazo del repositorio 
 App conserva el estado del envío para que el resultado siga visible al volver a Contacto. Las props son datos o funciones que el componente padre entrega a sus hijos. Home elige los primeros tres proyectos y Projects recorre el catálogo completo. Ambos pasan cada proyecto y su posición a ProjectCard para dibujar la misma tarjeta.
 
 Vitest ejecuta tres pruebas de React con renderToStaticMarkup y StaticRouter. Estas funciones generan HTML para comprobar listas y enlaces sin navegador. Para verificar la interacción se compararon por separado las cuatro rutas en Chromium a 390 × 844 y 1440 × 900. Las ocho capturas y el HTML coincidieron antes y después con recursos externos bloqueados. El envío se simuló y se verificó el mensaje al salir y volver a Contacto.
+
+## Misión 005 — Estados de carga y contacto
+
+Un formulario controlado guarda los valores en el estado de React. App conserva el borrador al cambiar de ruta y lo limpia al recibir HTTP exitoso con success igual a true. Si se recarga la pestaña se pierde el estado en memoria. Un fallo de red deja el envío sin confirmar, por lo que el sistema evita reenvíos automáticos.
+
+AbortController cancela la consulta al desmontar el componente. El tiempo de espera limita la carga a 15 segundos y el envío a 20. GitHub Pages usa la copia estática y un enlace de correo. BrowserRouter usa la ruta base de Vite para navegar bajo /portfolio-react/.
+
+Los ocho archivos CSS se importan en orden para conservar la cascada. En Chromium se compararon las cuatro páginas a 390 y 1440 píxeles con la misma respuesta simulada y los recursos externos bloqueados. Coincidieron las ocho capturas. Se probaron localmente una carga fallida y su recuperación, un envío fallido y su reintento, y la versión estática sin solicitudes a la API.

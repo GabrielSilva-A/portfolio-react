@@ -1,0 +1,8 @@
+@media (max-width: 768px) {
+  .hero-grid, .contact-grid { grid-template-columns: 1fr; }
+  .nav-wrap, .footer-content { flex-direction: column; gap: 0.8rem; }
+  .hero-section h1 { font-size: 2.2rem; }
+  .learning-timeline::before { left: 1rem; }
+  .timeline-item.left, .timeline-item.right { justify-content: flex-start; padding-left: 2rem; padding-right: 0; }
+  .timeline-item::before { left: 1rem; }
+}

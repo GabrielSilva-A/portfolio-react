@@ -1,0 +1,48 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { getPortfolioData, submitContactForm } from '../src/services/portfolioApi';
+import Contact from '../src/pages/Contact';
+import data from '../src/portfolioData';
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('informa un fallo HTTP en vez de mostrar una copia desactualizada', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+  await expect(getPortfolioData()).rejects.toThrow();
+});
+
+it('rechaza un portfolio incompleto y admite volver a consultar', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json({}))
+    .mockResolvedValueOnce(Response.json(data)));
+  await expect(getPortfolioData()).rejects.toThrow();
+  expect(await getPortfolioData()).toEqual(data);
+});
+
+it('en GitHub Pages ofrece correo directo sin llamar a la API', async () => {
+  vi.stubGlobal('window', { location: { hostname: 'usuario.github.io' } });
+  vi.stubGlobal('fetch', vi.fn());
+  expect(await getPortfolioData()).toEqual(data);
+  const html = renderToStaticMarkup(<Contact data={data} />);
+  expect(html).toContain('mailto:' + data.email);
+  expect(html).not.toContain('<form');
+  expect((await submitContactForm({})).success).toBe(false);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it.each([
+  [200, true, true],
+  [200, false, false],
+  [500, true, false],
+  [200, 'false', false]
+])('contacto con HTTP %i y success=%s devuelve %s', async (status, success, expected) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ success }, { status })));
+  expect((await submitContactForm({})).success).toBe(expected);
+});
+
+it('no confirma envíos ante fallos de red o respuestas inválidas', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(new Response('<html>')));
+  for (let i = 0; i < 2; i++) {
+    expect((await submitContactForm({})).success).toBe(false);
+  }
+});

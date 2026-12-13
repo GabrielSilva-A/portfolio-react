@@ -28,7 +28,9 @@ Salida: base reproducible, alcance y deuda documentados.
 
 - [x] Separar App.jsx en páginas y componentes compartidos.
 
-Pendiente de la etapa 2. Organizar estilos y servicios; separar rutas, controladores y servicios; manejo de errores; evaluar TypeScript progresivo; pruebas de regresión.
+- [x] Modularizar estilos, reintentar la carga y conservar el borrador ante errores de contacto.
+
+Pendiente de la etapa 2. Separar rutas, controladores y servicios; manejo de errores; evaluar TypeScript progresivo; pruebas de regresión.
 Salida: mismas rutas, apariencia y contrato HTTP, sin introducir base de datos.
 Aprendizaje: cohesión, acoplamiento, Repository y separación de responsabilidades.
 ## 3. Diseño y persistencia
