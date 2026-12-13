@@ -3,7 +3,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | Etapa | Horas | Estado |
 |---|---:|---|
 | 1 Preparación | 2–3 | En curso |
-| 2 Arquitectura | 4–6 | Pendiente |
+| 2 Arquitectura | 4–6 | En curso |
 | 3 Persistencia | 5–8 | Pendiente |
 | 4 Backend | 6–9 | Pendiente |
 | 5 Seguridad | 4–6 | Pendiente |
@@ -24,7 +24,9 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 - [ ] 1.7 Cierre: registrar pendientes, verificar rama limpia y baseline.
 Salida: base reproducible, alcance y deuda documentados.
 ## 2. Reestructuración arquitectónica
-Separar App.jsx en páginas, componentes y layout; organizar estilos y servicios; extraer repositorio estático; separar rutas, controladores y servicios; manejo de errores; evaluar TypeScript progresivo; pruebas de regresión.
+- [x] Extraer el acceso a los datos estáticos de GET /api/portfolio y verificar CA-10 en Express y Vite.
+
+Separar App.jsx en páginas, componentes y layout; organizar estilos y servicios; separar rutas, controladores y servicios; manejo de errores; evaluar TypeScript progresivo; pruebas de regresión.
 Salida: mismas rutas, apariencia y contrato HTTP, sin introducir base de datos.
 Aprendizaje: cohesión, acoplamiento, Repository y separación de responsabilidades.
 ## 3. Diseño y persistencia

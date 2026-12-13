@@ -1,8 +1,16 @@
-const portfolioData = require('../data/portfolioData');
+const portfolioRepository = require('../repositories/portfolioRepository');
 const { sendContactEmail } = require('../services/contactMailer');
 
-function getPortfolio(_req, res) {
-  res.json(portfolioData);
+async function getPortfolio(_req, res) {
+  try {
+    const portfolio = await portfolioRepository.getPortfolio();
+    return res.json(portfolio);
+  } catch {
+    return res.status(500).json({
+      success: false,
+      message: 'No se pudo cargar el portfolio en este momento.'
+    });
+  }
 }
 
 async function submitContact(req, res) {

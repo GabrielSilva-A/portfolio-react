@@ -41,3 +41,9 @@ Comprender cohesión y acoplamiento; identificar responsabilidades en App.jsx; e
 - API-012 y API-013 simulan éxito y rechazo de sendMail. El primer intento con import de Nodemailer no interceptó el transporte de CommonJS. createRequire permite intervenir la misma instancia que usa el servidor. Los formularios incompletos deben generar cero envíos.
 - Evidencia local con Node 24.24.0. Pasaron las 10 pruebas previas y las 13 finales. Compilación correcta. Express (3001) y Vite (5173) devolvieron 200, tipo JSON y contenido idéntico a la muestra.
 - La simulación verifica el manejo de respuestas de correo. La entrega por SMTP real queda fuera de esta prueba.
+
+## Misión 003 — Repositorio estático
+
+El controlador de GET /api/portfolio espera el resultado de portfolioRepository.getPortfolio() y lo convierte en una respuesta HTTP. El repositorio encapsula la lectura de portfolioData.js. El contrato asíncrono permite incorporar consultas a PostgreSQL más adelante y conservar el formato que recibe React.
+
+API-011 protege la respuesta exitosa. API-014 simula un rechazo del repositorio y comprueba que el cliente recibe un mensaje genérico y estado 500. Verificamos directamente Express y el proxy de Vite porque la copia local del frontend puede ocultar fallos de la API.

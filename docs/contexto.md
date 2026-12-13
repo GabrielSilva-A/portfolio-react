@@ -32,12 +32,13 @@ Usar UATRE-MVP como ejemplo con datos de prueba. El administrador guarda un borr
 
 Propuesta para RN-08 pendiente de validación con Gabriel. Exigir título, descripción y al menos una tecnología al publicar. Permitir proyectos privados sin enlace público ni demo.
 
-## Próximo cambio técnico
+## Estado técnico y próximos cambios
 
-1. Confirmar la ejecución de CI, la referencia visual y las diferencias de configuración entre local y CI. La rama contiene diez pruebas de API. Su existencia no acredita que hayan pasado.
-2. Cubrir GET /api/portfolio con una prueba de regresión que compare su respuesta con los datos actuales. Simular el correo para probar éxito y fallo sin envíos reales.
-3. En la etapa 2 extraer el acceso a los datos estáticos del controlador a un repositorio. Mantener rutas, JSON, aspecto y comportamiento del contacto. Ejecutar npm test y npm run build. Reservar PostgreSQL para la etapa 3.
-4. Antes de publicar la versión dinámica, definir dónde corre Express y cómo lo consulta React. El cliente actual en github.io omite la API. Probar con un navegador independiente que publicar y ocultar no requiere despliegue.
+Las misiones 002 y 003 cubrieron el contrato de GET /api/portfolio, el contacto simulado y la extracción de la lectura estática. Las 14 pruebas pasaron localmente. La respuesta de Express y del proxy de Vite se mantuvo idéntica.
+
+1. Confirmar CI, la referencia visual y las diferencias de configuración entre entornos.
+2. Separar las páginas de App.jsx en la etapa 2 conservando las rutas, la apariencia y el estado del formulario. Reservar PostgreSQL para la etapa 3.
+3. Antes de publicar la versión dinámica, definir dónde corre Express y cómo lo consulta React. El cliente actual en github.io omite la API. Probar con un navegador independiente que publicar y ocultar no requiere despliegue.
 
 ## Método de aprendizaje y futura delegación
 

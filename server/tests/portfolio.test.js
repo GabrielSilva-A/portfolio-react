@@ -1,7 +1,11 @@
-﻿import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
-import app from '../app.js';
+import { createRequire } from 'node:module';
 import expectedPortfolio from './fixtures/portfolio.json';
+
+const requireCjs = createRequire(import.meta.url);
+const app = requireCjs('../app.js');
+const repository = requireCjs('../repositories/portfolioRepository.js');
 
 describe('GET /api/portfolio', () => {
 
@@ -68,5 +72,24 @@ describe('GET /api/portfolio', () => {
       .expect('Content-Type', /application\/json/);
 
     expect(response.body).toStrictEqual(expectedPortfolio);
+  });
+
+  it('API-014: responde 500 sin exponer el error del repositorio', async () => {
+    const read = vi.spyOn(repository, 'getPortfolio')
+      .mockRejectedValueOnce(new Error('Detalle interno de prueba'));
+
+    try {
+      const response = await request(app)
+        .get('/api/portfolio')
+        .expect(500)
+        .expect('Content-Type', /application\/json/);
+
+      expect(response.body).toStrictEqual({
+        success: false,
+        message: 'No se pudo cargar el portfolio en este momento.'
+      });
+    } finally {
+      read.mockRestore();
+    }
   });
 });
