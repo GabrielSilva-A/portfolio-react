@@ -34,3 +34,10 @@ Comprender cohesión y acoplamiento; identificar responsabilidades en App.jsx; e
 - Evidencia de pruebas:
 - Limitaciones y aprendizaje transferible:
 - Commit:
+
+## Misión 002 — Regresión de la API y correo simulado
+
+- API-011 compara la respuesta completa con una muestra fija de GET /api/portfolio capturada en 68f3437. Si cambia el contenido intencionalmente, revisar las diferencias antes de actualizar la muestra. Al migrar a datos dinámicos, usar datos de prueba controlados.
+- API-012 y API-013 simulan éxito y rechazo de sendMail. El primer intento con import de Nodemailer no interceptó el transporte de CommonJS. createRequire permite intervenir la misma instancia que usa el servidor. Los formularios incompletos deben generar cero envíos.
+- Evidencia local con Node 24.24.0. Pasaron las 10 pruebas previas y las 13 finales. Compilación correcta. Express (3001) y Vite (5173) devolvieron 200, tipo JSON y contenido idéntico a la muestra.
+- La simulación verifica el manejo de respuestas de correo. La entrega por SMTP real queda fuera de esta prueba.

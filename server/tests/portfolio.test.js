@@ -1,6 +1,7 @@
 ﻿import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../app.js';
+import expectedPortfolio from './fixtures/portfolio.json';
 
 describe('GET /api/portfolio', () => {
 
@@ -60,4 +61,12 @@ describe('GET /api/portfolio', () => {
     expect(Array.isArray(body.education)).toBe(true);
   });
 
+  it('API-011: conserva la respuesta pública completa y el orden de las listas', async () => {
+    const response = await request(app)
+      .get('/api/portfolio')
+      .expect(200)
+      .expect('Content-Type', /application\/json/);
+
+    expect(response.body).toStrictEqual(expectedPortfolio);
+  });
 });
