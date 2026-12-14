@@ -1,6 +1,12 @@
+import type { Project } from '../project';
 const icons = ['laptop-code', 'mobile-alt', 'database', 'server'];
 
-export default function ProjectCard({ project, index }) {
+interface ProjectCardProps {
+  project: Project;
+  index: number;
+}
+
+export default function ProjectCard({ project, index }: ProjectCardProps) {
   return (
     <div className="modern-card">
       <div className="card-gradient-header">

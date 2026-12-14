@@ -46,3 +46,21 @@ it('no confirma envíos ante fallos de red o respuestas inválidas', async () =>
     expect((await submitContactForm({})).success).toBe(false);
   }
 });
+
+it.each([
+  { technologies: 'React' },
+  { technologies: ['React', 42] },
+  { title: null },
+  { image: 42 }
+])('rechaza proyectos con datos incompatibles %j', async invalidFields => {
+  const projects = [{ ...data.projects[0], ...invalidFields }];
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...data, projects })));
+  await expect(getPortfolioData()).rejects.toThrow('incompleta');
+});
+
+it('admite un proyecto sin imagen y sin tecnologías', async () => {
+  const { image, ...project } = data.projects[0];
+  const projects = [{ ...project, technologies: [] }];
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...data, projects })));
+  expect((await getPortfolioData()).projects).toEqual(projects);
+});

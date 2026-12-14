@@ -1,6 +1,7 @@
 # Portfolio V2 — Arquitectura
 Actualizado el 13/12/2026. El repositorio estático está implementado. La persistencia en PostgreSQL sigue pendiente.
 ## Situación actual
+La migración a TypeScript es incremental. Projects.tsx y ProjectCard.tsx comparten Project. El servicio JavaScript valida cada proyecto de la API con isProject. El servidor continúa en JavaScript.
 App.jsx coordina la carga, las rutas y el estado de contacto. Las cuatro páginas viven en client/src/pages. Navbar, Footer y ProjectCard se comparten desde client/src/components.
 React 18.3.1, React Router 7.18.7, Vite 8.4.2, Express 4.22.3 y Nodemailer 10.6.6. Node 26.13.1 local. El frontend consulta GET /api/portfolio; Express devuelve datos estáticos. Solo GitHub Pages usa la copia local y ofrece un enlace de correo. Si falla la API, React muestra un botón de reintento. POST /api/contact delega el envío a Nodemailer.
 ```mermaid

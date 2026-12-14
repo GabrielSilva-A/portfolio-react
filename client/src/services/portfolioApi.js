@@ -1,3 +1,4 @@
+import { isProject } from '../project';
 import portfolioData from '../portfolioData';
 
 export function isStaticSite() {
@@ -18,7 +19,7 @@ export async function getPortfolioData(signal) {
   if (!data?.social_links || !Array.isArray(data.skills) ||
       !Array.isArray(data.experience) || !Array.isArray(data.education) ||
       !Array.isArray(data.projects) ||
-      !data.projects.every(project => Array.isArray(project?.technologies))) {
+      !data.projects.every(isProject)) {
     throw new Error('La respuesta del portfolio está incompleta.');
   }
   return data;

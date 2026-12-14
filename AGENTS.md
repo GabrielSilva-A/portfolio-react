@@ -2,6 +2,8 @@
 
 El objetivo es administrar el contenido profesional sin editar código ni volver a desplegar. Gabriel debe poder explicar cómo viajan los datos entre React, Express y la fuente de información. Trabajar en español y explicar cada concepto nuevo con un ejemplo del cambio.
 
+Al incorporar TypeScript, comparar el JavaScript original con un ejemplo equivalente en Python y explicar qué detecta el verificador y qué se valida durante la ejecución.
+
 ## Antes de editar
 
 - Confirmar la rama y el estado de los archivos. Usar `portfolio-v2` o una rama derivada. Conservar cambios ajenos. Evitar integrar en `main` o desplegar sin una solicitud específica.

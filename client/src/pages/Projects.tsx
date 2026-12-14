@@ -1,6 +1,11 @@
+import type { Project } from '../project';
 import ProjectCard from '../components/ProjectCard';
 
-export default function Projects({ data }) {
+interface ProjectsProps {
+  data: { projects: Project[] };
+}
+
+export default function Projects({ data }: ProjectsProps) {
   return (
     <section className="container section">
       <div className="section-heading">
