@@ -1,5 +1,6 @@
 const express = require('express');
-const { getPortfolio, submitContact } = require('../controllers/portfolioController');
+const { getPortfolio } = require('../controllers/portfolioController');
+const { submitContact } = require('../controllers/contactController');
 
 const router = express.Router();
 
