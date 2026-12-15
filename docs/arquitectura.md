@@ -1,5 +1,5 @@
 # Portfolio V2 — Arquitectura
-Actualizado el 15/12/2026. El repositorio estático está implementado. La persistencia en PostgreSQL sigue pendiente.
+Actualizado el 15/12/2026. El repositorio estático está implementado. El esquema PostgreSQL está aplicado y validado; la conexión de Express sigue pendiente.
 ## Situación actual
 La migración a TypeScript es incremental. Projects.tsx y ProjectCard.tsx comparten Project. El servicio JavaScript valida cada proyecto de la API con isProject. El servidor continúa en JavaScript.
 App.jsx coordina la carga, las rutas y el estado de contacto. Las cuatro páginas viven en client/src/pages. Navbar, Footer y ProjectCard se comparten desde client/src/components.
@@ -20,7 +20,7 @@ flowchart LR
  F --> G[SMTP]
  A -. fallback .-> H[Datos locales]
 ```
-Problemas: contenido duplicado y acoplado al código; enlaces github_url contienen demos; no hay persistencia ni administración.
+Problemas: contenido duplicado y acoplado al código; enlaces github_url contienen demos; el backend aún no utiliza la persistencia creada ni existe administración.
 ## Arquitectura objetivo
 Monolito modular, con frontend público y administrativo, API y persistencia. Mantener React y Express; no introducir microservicios sin necesidad.
 ```mermaid
@@ -67,8 +67,8 @@ docs/
 ```
 Crear directorios solo cuando sean necesarios. Mantener GET /api/portfolio y POST /api/contact durante el refactor. Separar páginas y componentes, extraer repositorio estático y verificar regresiones antes de cambiar persistencia.
 ## Datos e integración
-Entidades candidatas: perfil, proyectos, tecnologías, habilidades, experiencia, educación, redes sociales, certificaciones e imágenes. Proyecto y tecnología tienen relación muchos a muchos; habilidad referencia tecnología y nivel. Estado de desarrollo, publicación y destacado son independientes. Modelo definitivo en etapa 3.
-PostgreSQL/Supabase son candidatos, no una decisión definitiva. Evaluar alternativas y documentar ADR. No exponer credenciales ni operaciones administrativas sin autorización. Filtrar borradores en servidor.
+Entidades candidatas: perfil, proyectos, tecnologías, habilidades, experiencia, educación, redes sociales, certificaciones e imágenes. Proyecto y tecnología tienen relación muchos a muchos; habilidad referencia tecnología y nivel. Estado de desarrollo, publicación y destacado son independientes. Modelo inicial de nueve tablas implementado; certificados e imágenes adicionales quedan para etapas posteriores.
+PostgreSQL 17/Supabase elegidos ([ADR-002](decisiones/ADR-002.md)). Esquema vacío y pruebas SQL aprobadas; consultar [documentación de persistencia](../database/README.md). No exponer credenciales ni operaciones administrativas sin autorización. Filtrar borradores en servidor.
 ## Entornos
 Local: Vite 5173 y Express 3001. Producción prevista: Express sirve client/dist. GitHub Pages solo sirve frontend estático; revisar recarga directa de rutas profundas. Render: configuración real pendiente de verificar. Node 24 LTS candidato para despliegue; NVM no requerido. No cambiar producción en esta etapa.
 ## Validación y deuda
