@@ -4,7 +4,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 |---|---:|---|
 | 1 Preparación | 2–3 | En curso |
 | 2 Arquitectura | 4–6 | Implementada; revisión visual final pendiente |
-| 3 Persistencia | 5–8 | Pendiente |
+| 3 Persistencia | 5–8 | Esquema y pruebas completos; cierre operativo pendiente |
 | 4 Backend | 6–9 | Pendiente |
 | 5 Seguridad | 4–6 | Pendiente |
 | 6 Administración | 8–12 | Pendiente |
@@ -40,8 +40,13 @@ Salida: base reproducible, alcance y deuda documentados.
 Salida: mismas rutas, apariencia y contrato HTTP, sin introducir base de datos.
 Aprendizaje: cohesión, acoplamiento, Repository y separación de responsabilidades.
 ## 3. Diseño y persistencia
-Identificar entidades, diagrama ER, PK/FK, normalización, comparar JSON/SQLite/PostgreSQL/MongoDB/CMS, elegir motor y proveedor, migraciones SQL, seed, restricciones, índices y respaldo.
-Salida: esquema reproducible y datos existentes migrados sin duplicaciones ni pérdida.
+- [x] 3.1–3.5 Entidades, modelo lógico, normalización, alternativas y decisión PostgreSQL/Supabase ([ADR-002](decisiones/ADR-002.md)).
+- [x] 3.6 Esquema inicial aplicado y versionado (021de93).
+- [x] 3.7 Datos ficticios no migrados por decisión del usuario; sin seed.
+- [x] 3.8 Pruebas SQL: 16 escenarios agrupados aprobados, nueve tablas vacías después (f7df7df). 31 tests Vitest, typecheck y build exitosos según terminal del 15/12/2026.
+- [x] 3.9 Documentación de modelo, migraciones, pruebas y estrategia de respaldo ([README](../database/README.md)).
+- [ ] Cierre operativo: revisar vinculación GitHub de Supabase y ensayar respaldo/restauración antes de datos reales.
+Salida: esquema reproducible, vacío y validado; recuperación operativa pendiente. No conectar Express hasta etapa 4.
 ## 4. Backend dinámico
 Conexión, repositorios dinámicos, servicios, CRUD, validación, estados HTTP, OpenAPI, pruebas de API y retirada gradual de datos estáticos. Conservar GET /api/portfolio. Proponer recursos específicos y rutas admin; no exponer escrituras antes de etapa 5.
 Salida: consultas persistentes y contratos verificados.
