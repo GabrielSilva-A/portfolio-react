@@ -1,14 +1,10 @@
 const portfolioRepository = require('../repositories/portfolioRepository');
 
-async function getPortfolio(_req, res) {
+async function getPortfolio(_req, res, next) {
   try {
-    const portfolio = await portfolioRepository.getPortfolio();
-    return res.json(portfolio);
+    return res.json(await portfolioRepository.getPortfolio());
   } catch {
-    return res.status(500).json({
-      success: false,
-      message: 'No se pudo cargar el portfolio en este momento.'
-    });
+    return next({ code: 'PORTFOLIO_READ' });
   }
 }
 

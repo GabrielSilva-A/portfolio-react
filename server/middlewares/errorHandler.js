@@ -1,0 +1,19 @@
+function errorHandler(error, _req, res, next) {
+  if (res.headersSent) return next(error);
+
+  const responses = {
+    CONTACT_REQUIRED: [400, 'Completa los campos obligatorios.'],
+    PORTFOLIO_READ: [500, 'No se pudo cargar el portfolio en este momento.'],
+    CONTACT_DELIVERY: [500, 'No se pudo enviar el mensaje en este momento. Intenta nuevamente.']
+  };
+  const response = Object.hasOwn(responses, error.code) ? responses[error.code] : null;
+  const [status, message] = response || (
+    error.type === 'entity.parse.failed'
+      ? [400, 'Solicitud inválida.']
+      : [500, 'Ocurrió un error interno.']
+  );
+  if (status === 500) console.error('API error:', response ? error.code : 'UNEXPECTED');
+  return res.status(status).json({ success: false, message });
+}
+
+module.exports = errorHandler;

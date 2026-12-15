@@ -1,6 +1,7 @@
-﻿const express = require('express');
+const express = require('express');
 const path = require('path');
 const apiRoutes = require('./routes/api');
+const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
 
@@ -18,5 +19,7 @@ if (process.env.NODE_ENV === 'production') {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }
+
+app.use(errorHandler);
 
 module.exports = app;
