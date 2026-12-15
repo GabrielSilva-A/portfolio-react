@@ -1,0 +1,52 @@
+# Persistencia del portfolio
+
+Estado: 15/12/2026. PostgreSQL 17 en Supabase, proyecto Porfolio-React. Esquema aplicado como esquema_inicial_portfolio; fuente versionada: [001_esquema_inicial.sql](migrations/001_esquema_inicial.sql), commit 021de93. No contiene datos iniciales.
+
+## Modelo
+```mermaid
+erDiagram
+ perfiles ||--o{ proyectos : posee
+ perfiles ||--o{ habilidades : posee
+ perfiles ||--o{ experiencias : posee
+ perfiles ||--o{ educacion : posee
+ perfiles ||--o{ redes_sociales : posee
+ categorias_tecnologias ||--o{ tecnologias : clasifica
+ tecnologias ||--o{ habilidades : referencia
+ proyectos ||--o{ proyecto_tecnologia : incluye
+ tecnologias ||--o{ proyecto_tecnologia : referencia
+```
+| Tabla | Contenido y reglas |
+|---|---|
+| perfiles | Nombre, título, descripción y email obligatorios; ubicación y foto opcionales. |
+| categorias_tecnologias | Nombre único ignorando mayúsculas y espacios extremos; descripción y orden. |
+| tecnologias | Categoría obligatoria, nombre único normalizado, descripción, icono y sitio web. |
+| proyectos | Perfil, título y slug obligatorios; descripción corta obligatoria al publicar; detalle, problema, solución, rol, enlaces, imagen y fechas opcionales. Estado Planificado/En desarrollo/Finalizado independiente de publicado y destacado. |
+| habilidades | Perfil y tecnología únicos como pareja; nivel Básico/Intermedio/Avanzado/Experto, descripción, visibilidad y orden. |
+| experiencias | Perfil, organización, puesto, fecha inicial, fecha final opcional, descripción, visibilidad y orden. |
+| educacion | Perfil, institución, título, fecha inicial, fecha final opcional, estado En curso/Finalizado/Interrumpido, descripción, visibilidad y orden. |
+| redes_sociales | Perfil, plataforma, URL, icono, visibilidad y orden; URL única por perfil. |
+| proyecto_tecnologia | PK compuesta proyecto_id/tecnologia_id; orden. |
+
+UUID en entidades; timestamps con zona horaria en todas las tablas. Trigger BEFORE UPDATE asigna now() a updated_at. Fechas DATE sin inventar precisión; revisar representación de años si se necesita. Las FK restringen borrado salvo relaciones proyecto_tecnologia al borrar proyecto (CASCADE). Índices de FK, nombres normalizados y proyectos publicados. El SQL es el diccionario normativo de columnas y restricciones.
+
+## Operación
+- Migración inicial no idempotente: ejecutar una sola vez en una base Supabase nueva y vacía, con administrador, mediante SQL Editor o integración de Supabase. No repetir en el proyecto actual. Mantener migraciones posteriores numeradas, sin reescribir las aplicadas. Registrar commit, entorno, fecha y resultado.
+- Las tablas tienen RLS y revocación de permisos a PUBLIC, anon, authenticated y service_role. No hay políticas ni rol de Express todavía. No abrir permisos para solucionar errores de conexión.
+- No migrar fixtures estáticos: decisión del usuario. Mantener fallback actual hasta etapa 4; datos reales se cargarán desde administración.
+- Prueba [001_integridad.sql](tests/001_integridad.sql): ejecutar como administrador en desarrollo, mediante SQL Editor o integración. El bloque PL/pgSQL revierte fixtures mediante excepción controlada; cualquier fallo inesperado aborta. Esperar OK: integridad, trigger, cascada, RLS y permisos; fixtures revertidos. No ejecutar como migración.
+- Alternativa PowerShell si psql está instalado: configurar PGHOST, PGPORT, PGDATABASE, PGUSER y PGSSLMODE=require con valores de Connect del proyecto de desarrollo, sin guardar contraseña en Git; psql solicita contraseña cuando corresponda.
+```powershell
+psql -X -v ON_ERROR_STOP=1 -f database/tests/001_integridad.sql
+```
+- Validación 15/12/2026: 9 tablas vacías, 9 triggers, 49 restricciones (9 PK, 9 FK, 28 CHECK, 3 UNIQUE; índices únicos independientes aparte); 16 escenarios SQL agrupados aprobados, conteo posterior cero. Asesor seguridad: 9 avisos INFO RLS sin políticas esperados. Permisos comprobados por catálogo, no HTTP. Trigger probado funcionalmente en proyectos. Local: 31 Vitest, typecheck y build correctos según terminal del usuario.
+
+## Respaldo y recuperación
+Git conserva estructura y pruebas, no datos. Actualmente cero registros y panel sin backups. Antes de introducir datos reales, configurar respaldo lógico cifrado fuera del repo, con acceso restringido. Propuesta: semanal y antes de migraciones; conservar cuatro semanales, revisar frecuencia según uso. Con pg_dump/pg_restore compatibles con PostgreSQL 17 y conexión directa o session pooler de Connect (no transaction pooler), verificar destino antes de ejecutar. Usar credenciales de respaldo autorizadas, no las del frontend.
+```powershell
+pg_dump --format=custom --schema=public --no-owner --no-privileges --file="$HOME/portfolio-$(Get-Date -Format yyyyMMdd-HHmmss).dump"
+pg_restore --list <archivo.dump>
+```
+El comando usa variables PG* de la sesión; sustituir el marcador de archivo por ruta real. El dump excluye otros esquemas, Auth, Storage y permisos; no es respaldo integral de Supabase. Guardar cifrado y no subir a Git. Restaurar primero en entorno aislado vacío con pg_restore --exit-on-error --no-owner --no-privileges, revisar objetos y reaplicar permisos explícitos del esquema antes de habilitar acceso. No restaurar sobre producción ni usar --clean sin plan. Verificar conteos, restricciones, RLS y pruebas adaptadas al estado de permisos. Ensayo de restauración pendiente; no se creó un backup ni se verificó disponibilidad de otro proyecto gratuito.
+
+## Pendientes
+Panel de Supabase mostraba GitHub GabrielSilva-A/Porfolio-flask, distinto del repo de trabajo portfolio-react. Revisar integración y desactivar automatismos incorrectos antes de vincular la rama adecuada; no se modificó la integración. No confundir rama main de Supabase con rama Git. Conexión Express, rol mínimo, políticas, autenticación y prueba HTTP pendientes. Certificados, CV y almacenamiento de objetos fuera del esquema inicial.
