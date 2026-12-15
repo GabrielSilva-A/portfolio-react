@@ -1,9 +1,9 @@
 # Portfolio V2 — Arquitectura
-Actualizado el 13/12/2026. El repositorio estático está implementado. La persistencia en PostgreSQL sigue pendiente.
+Actualizado el 15/12/2026. El repositorio estático está implementado. La persistencia en PostgreSQL sigue pendiente.
 ## Situación actual
 La migración a TypeScript es incremental. Projects.tsx y ProjectCard.tsx comparten Project. El servicio JavaScript valida cada proyecto de la API con isProject. El servidor continúa en JavaScript.
 App.jsx coordina la carga, las rutas y el estado de contacto. Las cuatro páginas viven en client/src/pages. Navbar, Footer y ProjectCard se comparten desde client/src/components.
-React 18.3.1, React Router 7.18.7, Vite 8.4.2, Express 4.22.3 y Nodemailer 10.6.6. Node 26.13.1 local. El frontend consulta GET /api/portfolio; Express devuelve datos estáticos. Solo GitHub Pages usa la copia local y ofrece un enlace de correo. Si falla la API, React muestra un botón de reintento. POST /api/contact delega el envío a Nodemailer.
+React 18.3.1, React Router 7.18.7, Vite 8.4.2, Express 4.22.3 y Nodemailer 10.6.6. Node 26.13.1 local. El frontend consulta GET /api/portfolio; Express devuelve datos estáticos. Solo GitHub Pages usa la copia local y ofrece un enlace de correo. Si falla la API, React muestra un botón de reintento. POST /api/contact delega al contactController, contactService y contactMailer. El middleware errorHandler centraliza respuestas de error HTTP.
 ```mermaid
 flowchart LR
  A[React] --> B[Vite proxy 5173]
@@ -11,7 +11,12 @@ flowchart LR
  C --> D[portfolioController]
  D --> R[portfolioRepository]
  R --> E[portfolioData.js]
- D --> F[contactMailer]
+ C --> K[contactController]
+ K --> S[contactService]
+ S --> F[contactMailer]
+ D -. errores .-> M[errorHandler]
+ K -. errores .-> M
+ C -. errores de parsing .-> M
  F --> G[SMTP]
  A -. fallback .-> H[Datos locales]
 ```
@@ -69,3 +74,6 @@ Local: Vite 5173 y Express 3001. Producción prevista: Express sirve client/dist
 ## Validación y deuda
 Build y GET directo/proxy exitosos según terminal del usuario; npm audit reportó cero alertas en ese momento. Pendientes: regresión visual Vite 8, SMTP real, DEP0060, paridad de runtime y despliegue. Verificar commit final ESM. No confundir auditoría de dependencias con seguridad integral.
 Referencias: [Requerimientos](requerimientos.md), [ADR-001](decisiones/ADR-001.md), [Roadmap](roadmap.md).
+
+## Validación del 15/12/2026
+Gabriel confirmó npm test y npm run build correctos para 788a596 y d397116. No se verificó SMTP real ni recorrido visual final. CI pasa a ejecución manual en portfolio-v2; despliegue Pages intacto.

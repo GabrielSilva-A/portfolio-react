@@ -101,3 +101,6 @@ En JavaScript ['React', 42] es una lista válida. Python también permite constr
 4. Ejecutar npm test. El script pretest invoca tsc --noEmit antes de Vitest. La comprobación estricta cubre .ts y .tsx en client/src. Vite genera la aplicación con npm run build. El JavaScript restante y Express conservan sus pruebas.
 
 En las siguientes migraciones, comparar el fragmento JavaScript previo, el equivalente en Python y el cambio TypeScript. Mostrar un error detectable y explicar qué sigue dependiendo de la ejecución.
+
+## Misión 007 — Servicios y middleware (15/12/2026)
+El controlador de contacto traduce HTTP; contactService valida campos y coordina contactMailer. next(error) deriva errores al middleware final de Express, que selecciona estado y mensaje sin exponer detalles internos. Se agregó un caso de JSON mal formado. Gabriel informó npm test y npm run build correctos en 788a596 y d397116; no se capturó el log completo. CI automático suspendido en portfolio-v2; pruebas locales con revisión asistida. SMTP real y recorrido visual final pendientes.

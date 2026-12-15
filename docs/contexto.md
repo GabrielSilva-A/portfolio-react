@@ -36,7 +36,7 @@ Propuesta para RN-08 pendiente de validación con Gabriel. Exigir título, descr
 
 Las misiones 002 y 003 cubrieron el contrato de GET /api/portfolio, el contacto simulado y la extracción de la lectura estática. La misión 004 separó las páginas y los componentes compartidos. La misión 005 incorporó reintentos, borrador en memoria y estilos modulares. Pasaron 14 pruebas del servidor y 16 del cliente localmente. La respuesta de Express y del proxy de Vite se mantuvo idéntica.
 
-1. Confirmar CI, la referencia visual y las diferencias de configuración entre entornos.
+1. CI automático suspendido en portfolio-v2; verificar localmente. Pendientes: recorrido visual final, SMTP real y diferencias entre entornos. Controlador/servicio de contacto y middleware implementados; pruebas y build locales correctos según Gabriel el 15/12/2026.
 2. Ampliar gradualmente TypeScript desde ProjectCard.tsx y Projects.tsx y automatizar los recorridos del navegador. Reservar PostgreSQL para la etapa 3.
 3. Antes de publicar la versión dinámica, definir dónde corre Express y cómo lo consulta React. El cliente actual en github.io omite la API. Probar con un navegador independiente que publicar y ocultar no requiere despliegue.
 

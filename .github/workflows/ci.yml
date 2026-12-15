@@ -1,10 +1,6 @@
 ﻿name: Continuous Integration
 
 on:
-  push:
-    branches: [portfolio-v2]
-  pull_request:
-    branches: [portfolio-v2, main]
   workflow_dispatch:
 
 permissions:

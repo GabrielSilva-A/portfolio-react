@@ -33,7 +33,7 @@ Paralelizar análisis independientes. Si dos tareas requieren el mismo archivo, 
 
 ## Verificación y entrega
 
-Ejecutar desde la raíz con la versión de Node indicada en [CI](.github/workflows/ci.yml).
+Ejecutar localmente desde la raíz; Node 24 es la referencia de [CI manual](.github/workflows/ci.yml). CI automático suspendido en portfolio-v2 por decisión del usuario. Registrar versión real de Node y resultados; no ejecutar CI manual sin autorización.
 
 | Situación | Comprobación |
 |---|---|

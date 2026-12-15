@@ -3,7 +3,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | Etapa | Horas | Estado |
 |---|---:|---|
 | 1 Preparación | 2–3 | En curso |
-| 2 Arquitectura | 4–6 | En curso |
+| 2 Arquitectura | 4–6 | Implementada; revisión visual final pendiente |
 | 3 Persistencia | 5–8 | Pendiente |
 | 4 Backend | 6–9 | Pendiente |
 | 5 Seguridad | 4–6 | Pendiente |
@@ -32,7 +32,11 @@ Salida: base reproducible, alcance y deuda documentados.
 
 - [x] Incorporar TypeScript estricto en proyectos y tarjetas con verificación previa a Vitest.
 
-Pendiente de la etapa 2. Separar rutas, controladores y servicios; manejo de errores; pruebas de regresión.
+- [x] Separar controlador y servicio de contacto (788a596).
+- [x] Centralizar errores HTTP mediante middleware (d397116).
+- [x] npm test y npm run build correctos localmente según Gabriel, 15/12/2026, en ambos commits.
+- [x] CI automático retirado en portfolio-v2; ejecución manual conservada.
+- [ ] Recorrido visual final y SMTP real pendientes; no declarar CA-10 íntegramente validado.
 Salida: mismas rutas, apariencia y contrato HTTP, sin introducir base de datos.
 Aprendizaje: cohesión, acoplamiento, Repository y separación de responsabilidades.
 ## 3. Diseño y persistencia
