@@ -46,3 +46,8 @@ describe('Middleware and errors',()=>{
  it.each([['23505','RESOURCE_CONFLICT'],['23503','RESOURCE_CONFLICT'],['23514','VALIDATION_FAILED'],['22001','VALIDATION_FAILED'],['42501','DATABASE_FAILURE']])('maps %s safely',(code,expected)=>{const e=dbErrors.translateDatabaseError({code,detail:'secret'});expect(e.code).toBe(expected);expect(e.detail).toBeUndefined();});
  it.each([['VALIDATION_FAILED',422],['RESOURCE_CONFLICT',409],['RESOURCE_NOT_FOUND',404],['AUTH_REQUIRED',401],['ACCESS_DENIED',403]])('returns %s',(code,status)=>{const res={status:vi.fn().mockReturnThis(),json:vi.fn()};errorHandler({code},null,res,vi.fn());expect(res.status).toHaveBeenCalledWith(status);expect(res.json.mock.calls[0][0].success).toBe(false);});
 });
+
+describe('UUID route parameter',()=>{
+ it('accepts UUID',()=>{const next=vi.fn();middleware.validateUuidParam('id')({params:{id}},{},next);expect(next).toHaveBeenCalledWith();});
+ it('rejects invalid UUID',()=>{const next=vi.fn();middleware.validateUuidParam('id')({params:{id:'bad'}},{},next);expect(next.mock.calls[0][0].code).toBe('VALIDATION_FAILED');});
+});
