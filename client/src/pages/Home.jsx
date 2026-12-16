@@ -9,12 +9,12 @@ export default function Home({ data }) {
       <section className="hero-section">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <div className="hero-badge">Desarrollador Full Stack · Junior</div>
+            <div className="hero-badge">Perfil profesional</div>
             <h1>{data.name}</h1>
             <h2>{data.title}</h2>
             <p>{data.about}</p>
             <div className="hero-highlights">
-              <span><i className="fas fa-code"></i> React + Express</span>
+              <span><i className="fas fa-code"></i> Tecnologías y proyectos</span>
               <span><i className="fas fa-rocket"></i> Aprendizaje continuo</span>
             </div>
             <div className="hero-buttons">
@@ -40,6 +40,7 @@ export default function Home({ data }) {
             <p className="section-kicker">Stack y herramientas</p>
             <h2 className="section-title">Habilidades Técnicas</h2>
           </div>
+          {data.skills.length === 0 && <p>Todavía no hay habilidades publicadas.</p>}
           <div className="skills-grid">
             {categories.map((category) => (
               <div className="skill-category" key={category}>
@@ -69,6 +70,7 @@ export default function Home({ data }) {
             <p className="section-kicker">Selección de trabajos</p>
             <h2 className="section-title">Proyectos Destacados</h2>
           </div>
+          {data.projects.length === 0 && <p>Todavía no hay proyectos publicados.</p>}
           <div className="projects-grid">
             {data.projects.slice(0, 3).map((project, index) => (
               <ProjectCard key={project.title} project={project} index={index} />
