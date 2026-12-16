@@ -20,6 +20,7 @@ const optionalUrl = nullable(url);
 const visibility = {visible:bool,orden:order};
 const dates = {fecha_inicio:date,fecha_finalizacion:nullable(date)};
 const schemas = {
+ contact: [{name:v=>required(100)(v)&&!/[\r\n]/.test(v),email:v=>email(v)&&!/[<>,;:"()\\]/.test(v),subject:v=>str(200)(v)&&!/[\r\n]/.test(v),message:required(5000)},['name','email','message']],
  profile: [{nombre:required(100),titulo_profesional:required(150),descripcion:required(20000),email,ubicacion:nullable(str(150)),foto_perfil_url:optionalUrl},['nombre','titulo_profesional','descripcion','email']],
  category: [{nombre:required(100),descripcion:optionalText,orden:order},['nombre']],
  technology: [{categoria_id:uuid,nombre:required(100),descripcion:optionalText,icono:nullable(str(150)),sitio_web:optionalUrl},['categoria_id','nombre']],
