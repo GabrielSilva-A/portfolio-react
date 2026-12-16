@@ -16,6 +16,17 @@ describe('Portfolio service', () => {
     expect(await svc.getPortfolio()).toEqual({ name: 'Static' });
     expect(postgresRepo.getPortfolio).not.toHaveBeenCalled();
   });
+  it('defaults to PostgreSQL in production', async () => {
+    const { svc, staticRepo, postgresRepo } = setup({ NODE_ENV: 'production', PORTFOLIO_PROFILE_ID: id });
+    expect(await svc.getPortfolio()).toEqual({ name: 'Dynamic' });
+    expect(postgresRepo.getPortfolio).toHaveBeenCalledWith(id);
+    expect(staticRepo.getPortfolio).not.toHaveBeenCalled();
+  });
+  it('allows explicit static transition mode in production', async () => {
+    const { svc, postgresRepo } = setup({ NODE_ENV: 'production', PORTFOLIO_SOURCE: 'static' });
+    expect(await svc.getPortfolio()).toEqual({ name: 'Static' });
+    expect(postgresRepo.getPortfolio).not.toHaveBeenCalled();
+  });
   it('selects PostgreSQL with configured profile', async () => {
     const { svc, postgresRepo, staticRepo } = setup({ PORTFOLIO_SOURCE: 'postgres', PORTFOLIO_PROFILE_ID: id });
     expect(await svc.getPortfolio()).toEqual({ name: 'Dynamic' });
