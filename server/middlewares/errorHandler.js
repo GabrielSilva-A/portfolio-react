@@ -3,6 +3,7 @@ function errorHandler(error, _req, res, next) {
 
   const responses = {
     CONTACT_REQUIRED: [400, 'Completa los campos obligatorios.'],
+    PORTFOLIO_NOT_FOUND: [404, 'No se encontró el perfil del portfolio.'],
     PORTFOLIO_READ: [500, 'No se pudo cargar el portfolio en este momento.'],
     CONTACT_DELIVERY: [500, 'No se pudo enviar el mensaje en este momento. Intenta nuevamente.']
   };
