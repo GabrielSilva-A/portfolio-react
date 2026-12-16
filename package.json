@@ -12,7 +12,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run typecheck && npm run check:syntax",
-    "check:syntax": "node server/scripts/checkSyntax.js"
+    "check:syntax": "node server/scripts/checkSyntax.js",
+    "verify": "npm test && npm run build && npm audit --omit=dev --audit-level=moderate",
+    "verify:integration": "node --env-file=.env server/scripts/checkApiIntegration.js"
   },
   "dependencies": {
     "express": "^4.19.2",
