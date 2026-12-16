@@ -2,6 +2,12 @@ function errorHandler(error, _req, res, next) {
   if (res.headersSent) return next(error);
 
   const responses = {
+    VALIDATION_FAILED: [422, 'Datos inválidos.'],
+    RESOURCE_CONFLICT: [409, 'La operación entra en conflicto con los datos existentes.'],
+    RESOURCE_NOT_FOUND: [404, 'Recurso no encontrado.'],
+    AUTH_REQUIRED: [401, 'Autenticación requerida.'],
+    ACCESS_DENIED: [403, 'Acceso prohibido.'],
+    DATABASE_FAILURE: [500, 'Ocurrió un error interno.'],
     CONTACT_REQUIRED: [400, 'Completa los campos obligatorios.'],
     PORTFOLIO_NOT_FOUND: [404, 'No se encontró el perfil del portfolio.'],
     PORTFOLIO_READ: [500, 'No se pudo cargar el portfolio en este momento.'],
@@ -14,7 +20,7 @@ function errorHandler(error, _req, res, next) {
       : [500, 'Ocurrió un error interno.']
   );
   if (status === 500) console.error('API error:', response ? error.code : 'UNEXPECTED');
-  return res.status(status).json({ success: false, message });
+  return res.status(status).json({ success: false, message, ...(error.code === 'VALIDATION_FAILED' && Array.isArray(error.details) ? { details: error.details } : {}) });
 }
 
 module.exports = errorHandler;
