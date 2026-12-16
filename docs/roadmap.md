@@ -5,7 +5,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | 1 Preparación | 2–3 | En curso |
 | 2 Arquitectura | 4–6 | Implementada; revisión visual final pendiente |
 | 3 Persistencia | 5–8 | Esquema y pruebas completos; cierre operativo pendiente |
-| 4 Backend | 6–9 | Pendiente |
+| 4 Backend | 6–9 | En curso: 4.1–4.5 completas |
 | 5 Seguridad | 4–6 | Pendiente |
 | 6 Administración | 8–12 | Pendiente |
 | 7 Multimedia | 3–5 | Pendiente |
@@ -49,6 +49,16 @@ Aprendizaje: cohesión, acoplamiento, Repository y separación de responsabilida
 Salida: esquema reproducible, vacío y validado; recuperación operativa pendiente. No conectar Express hasta etapa 4.
 ## 4. Backend dinámico
 Conexión, repositorios dinámicos, servicios, CRUD, validación, estados HTTP, OpenAPI, pruebas de API y retirada gradual de datos estáticos. Conservar GET /api/portfolio. Proponer recursos específicos y rutas admin; no exponer escrituras antes de etapa 5.
+- [x] 4.1 Conexión PostgreSQL.
+- [x] 4.2 Variables y permisos públicos.
+- [x] 4.3 Repositorio dinámico.
+- [x] 4.4 Servicios y controladores; HTTP real validado.
+- [x] 4.5 CRUD interno, pool administrativo y pruebas reales (141 tests, nueve repositorios, diez restricciones; 16/12/2026). Ver [evidencia](../database/README.md).
+- [ ] 4.6 Validaciones y errores.
+- [ ] 4.7 OpenAPI.
+- [ ] 4.8 Pruebas de integración API.
+- [ ] 4.9 Retiro gradual de datos estáticos.
+- [ ] 4.10 Validación y documentación final.
 Salida: consultas persistentes y contratos verificados.
 ## 5. Autenticación y seguridad
 Evaluar proveedor o implementación propia; login/logout, identidad administrativa, sesiones, autorización backend, guards frontend, permisos DB, protección de contacto y pruebas negativas. Sin registro público.
