@@ -215,7 +215,8 @@
           "experience",
           "education",
           "social_links"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Project": {
         "type": "object",
@@ -249,7 +250,8 @@
           "demo_url",
           "image",
           "technologies"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Skill": {
         "type": "object",
@@ -272,7 +274,8 @@
           "level",
           "category",
           "icon"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Experience": {
         "type": "object",
@@ -295,7 +298,8 @@
           "company",
           "period",
           "description"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Education": {
         "type": "object",
@@ -314,7 +318,8 @@
           "degree",
           "institution",
           "period"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Contact": {
         "type": "object",
@@ -365,7 +370,8 @@
         "required": [
           "success",
           "message"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Error": {
         "type": "object",
@@ -391,14 +397,16 @@
               "required": [
                 "field",
                 "message"
-              ]
+              ],
+              "additionalProperties": false
             }
           }
         },
         "required": [
           "success",
           "message"
-        ]
+        ],
+        "additionalProperties": false
       }
     }
   }
