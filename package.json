@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "express": "^4.19.2",
-    "nodemailer": "^10.6.6"
+    "nodemailer": "^10.6.6",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.32",
