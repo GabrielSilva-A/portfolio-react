@@ -81,3 +81,19 @@ npm run build
 - Validación local 16/12/2026, commit 9f359ee: 51/51 pruebas Vitest en ocho archivos, typecheck correcto y build 677 ms.
 - Integración HTTP manual: 404 con base vacía; 200 tras insertar seis fixtures sin reiniciar Express, proyecto publicado con tecnología y borrador excluido; 500 al sustituir temporalmente DATABASE_URL por una conexión local inválida, sin detalles internos ni fallback. Evidencia: terminal del usuario.
 - Fixtures eliminados por UUID; consulta administrativa confirma cero filas en las nueve tablas. Sin cambios de esquema o permisos. Restauración local: detener servidor, quitar overrides DATABASE_URL y PORTFOLIO_PROFILE_ID y seleccionar static. Pendiente confirmar restauración en terminal. No se validó aún la interfaz visual ni SMTP real. Las pruebas HTTP reales fueron manuales.
+
+## Repositorios administrativos — misión 4.5 (cerrada 16/12/2026)
+- Nueve repositorios internos con proveedor de conexión explícito, SQL parametrizado y campos permitidos. Relaciones proyecto-tecnología con transacción propia y bloqueo de fila. No hay rutas administrativas públicas.
+- Migración 004_rol_portfolio_admin.sql (4d1f548): CRUD en nueve tablas con RLS, sin TRUNCATE ni privilegios elevados. LOGIN configurado por el usuario. Pool independiente en server/config/adminDatabase.js, máximo 2, TLS verificado, variables ADMIN_DATABASE_* en .env.example. No compartir credenciales ni usar el pool público como fallback.
+- Evidencia local del usuario, commit 37116e7: 141/141 Vitest, 17 archivos, typecheck correcto, build 181 ms. Los scripts reales son independientes de npm test y requieren .env y CA local. Ejecutar solo en desarrollo.
+```powershell
+node --env-file=.env server/scripts/checkAdminDatabase.js
+node --env-file=.env server/scripts/checkDatabasePermissions.js
+node --env-file=.env server/scripts/checkAdminRepositories.js
+node --env-file=.env server/scripts/checkProjectTechnologyRepository.js
+node --env-file=.env server/scripts/checkAdminIntegrity.js
+npm test
+npm run build
+```
+- Resultados: permisos administrativos 9/9, CRUD SQL de perfiles/proyectos y rollback; escritura pública bloqueada; ocho repositorios CRUD reales con rollback; relaciones con asociación, orden, reemplazo, rollback por FK, perfil incorrecto y eliminación; limpieza de fixtures confirmada por script; diez restricciones negativas con SAVEPOINT y rollback final.
+- El script de relaciones confirma fixtures temporalmente y los elimina por UUID; una interrupción abrupta puede dejar residuos. No se realizó conteo administrativo independiente posterior a esta última serie. Concurrencia real, validación completa de entradas, autenticación, rutas admin, auditoría de otros esquemas y respaldo/restauración siguen pendientes. Alcance actual: un portfolio; multi-tenant aplazado. No se migraron datos reales.
