@@ -6,6 +6,8 @@ const request=require('supertest');
 const {getPool,closePool}=require('../config/database');
 const {getAdminPool,closeAdminPool}=require('../config/adminDatabase');
 const {createIds,tag,prepare,cleanup}=require('./integrationFixtures');
+const {check}=require('./checkResponseSchema');
+const spec=require('../../postman/specs/openapi.json');
 const journal=path.resolve(__dirname,'../../.env.integration-fixtures.json');
 const project='mprwavghbbdmlxgtmywc';
 function verifyTarget(key,role){
@@ -58,11 +60,32 @@ async function main(){
   assert.deepEqual(res.body.education.map(e=>e.degree),['Visible']);
   assert.deepEqual(res.body.social_links,{github:'https://example.invalid/visible'});
   console.log('OK: INT-006/007/008/009 visibility');
+  stage='INT-011';
+  check(spec.paths['/api/portfolio'].get.responses['200'].content['application/json'].schema,res.body);
+  console.log('OK: INT-011 real PostgreSQL response contract');
   stage='INT-002';
   process.env.PORTFOLIO_PROFILE_ID=randomUUID();
   const missing=await request(app).get('/api/portfolio').expect(404).expect('Content-Type',/application\/json/);
   assert.deepEqual(missing.body,{success:false,message:'No se encontró el perfil del portfolio.'});
   console.log('OK: INT-002 missing profile');
+  stage='INT-010';
+  await closePool();
+  const original=process.env.DATABASE_URL;
+  const timeout=process.env.DATABASE_CONNECTION_TIMEOUT_MS;
+  try{
+   process.env.DATABASE_URL='postgresql://portfolio_app:invalid@127.0.0.1:1/postgres';
+   process.env.DATABASE_CONNECTION_TIMEOUT_MS='1000';
+   process.env.PORTFOLIO_PROFILE_ID=ids.profile;
+   const failure=await request(app).get('/api/portfolio').expect(500).expect('Content-Type',/application\\/json/);
+   assert.deepEqual(failure.body,{success:false,message:'No se pudo cargar el portfolio en este momento.'});
+   check(spec.paths['/api/portfolio'].get.responses['500'].content['application/json'].schema,failure.body);
+   console.log('OK: INT-010 connection failure');
+  }finally{
+   process.env.DATABASE_URL=original;
+   if(timeout===undefined) delete process.env.DATABASE_CONNECTION_TIMEOUT_MS;
+   else process.env.DATABASE_CONNECTION_TIMEOUT_MS=timeout;
+   await closePool();
+  }
  }catch(error){
   console.error('Integration failed:',stage,error.code||'CHECK_FAILED');
   process.exitCode=1;
