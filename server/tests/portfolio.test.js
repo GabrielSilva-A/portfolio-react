@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, vi } from 'vitest';
+﻿import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import { createRequire } from 'node:module';
 import expectedPortfolio from './fixtures/portfolio.json';
@@ -8,6 +8,8 @@ const app = requireCjs('../app.js');
 const repository = requireCjs('../repositories/portfolioRepository.js');
 
 describe('GET /api/portfolio', () => {
+  beforeEach(() => vi.stubEnv('PORTFOLIO_SOURCE', 'static'));
+  afterEach(() => vi.unstubAllEnvs());
 
   it('API-001: responde con HTTP 200', async () => {
     const response = await request(app).get('/api/portfolio');
