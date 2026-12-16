@@ -89,6 +89,21 @@ describe('POST /api/contact', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
+  it.each([
+    {email:'invalid'},
+    {email:'a@example.test,b@example.test'},
+    {name:'   '},
+    {message:'x'.repeat(5001)},
+    {subject:'hello\r\nInjected'},
+    {message:{text:'bad'}},
+    {extra:true}
+  ])('rechaza datos inválidos sin SMTP: %j', async (patch)=>{
+    const response=await request(app).post('/api/contact').send({...validForm,...patch});
+    expect(response.status).toBe(422);
+    expect(response.body.success).toBe(false);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
   it('API-012: entrega una consulta válida al transporte simulado', async () => {
     sendMail.mockResolvedValueOnce({ messageId: 'simulado' });
     const response = await request(app).post('/api/contact').send(validForm);
