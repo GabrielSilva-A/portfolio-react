@@ -1,5 +1,4 @@
 import { isProject } from '../project';
-import portfolioData from '../portfolioData';
 
 export function isStaticSite() {
   return typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io');
@@ -8,11 +7,12 @@ export function isStaticSite() {
 export const disabledMessage = 'El formulario está deshabilitado en esta versión. Podés escribirme por correo.';
 
 export async function getPortfolioData(signal) {
-  if (isStaticSite()) return portfolioData;
+  if (isStaticSite()) return (await import('../portfolioData')).default;
 
   const res = await fetch('/api/portfolio', {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000)
   });
+  if (res.status === 404) throw new Error('PORTFOLIO_NOT_CONFIGURED');
   if (!res.ok) throw new Error('No se pudo consultar el portfolio.');
 
   const data = await res.json();
