@@ -13,5 +13,5 @@ Sin PORTFOLIO_SOURCE, NODE_ENV=production selecciona postgres; otros entornos se
 
 GitHub Pages conserva su copia estática y contacto por correo. La retirada física de archivos y foto fija se difiere hasta definir destino de Pages, administración y multimedia. No se modifican permisos ni datos reales.
 
-## Validación pendiente
-Ejecutar npm test (205 pruebas esperadas), npm run build y node --env-file=.env server/scripts/checkApiIntegration.js. Revisar visualmente las páginas, en particular trayectoria y estados vacíos. El cambio de fuente predeterminada no modifica .env local ni despliega producción. No marcar 4.9 cerrada hasta validar; activación real y retirada definitiva quedan condicionadas a contenido administrable.
+## Validación local — 16/12/2026
+En f7c9484: 205/205 pruebas, 19 archivos, 10 scripts, typecheck correcto, build 184 ms con módulo estático separado de 2.33 kB; 12 escenarios HTTP/PostgreSQL aprobados y fixtures eliminados. GET directo en 3001 y proxy en 5173 devolvieron 200. Gabriel confirmó las cuatro vistas correctas en modo estático. Se resolvió el fallo local iniciando Express y restaurando PORTFOLIO_SOURCE=static en PowerShell, quitando el identificador temporal. Las variables del proceso prevalecen sobre .env. El pull produjo entradas duplicadas en FETCH_HEAD; se indicó merge --ff-only sobre origin/portfolio-v2. No se verificó la causa de duplicación. No se realizó revisión visual con PostgreSQL ni envío SMTP real. Activación real y retirada definitiva quedan condicionadas a contenido administrable.
