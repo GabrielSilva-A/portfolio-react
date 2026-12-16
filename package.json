@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "pretest": "npm run typecheck"
+    "pretest": "npm run typecheck && npm run check:syntax",
+    "check:syntax": "node server/scripts/checkSyntax.js"
   },
   "dependencies": {
     "express": "^4.19.2",
