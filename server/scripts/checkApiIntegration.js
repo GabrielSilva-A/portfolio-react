@@ -22,7 +22,7 @@ function verifyTarget(key,role){
 async function main(){
  let stage='preflight',ids,owned=false;
  try{
-  assert.ok(process.argv.length===2 || (process.argv.length===3 && process.argv[2]==='--cleanup'));
+  assert.ok(process.argv.length===2 || (process.argv.length===3 && ['--cleanup','--prepare-recovery'].includes(process.argv[2])));
   verifyTarget('DATABASE_URL','portfolio_app');
   verifyTarget('ADMIN_DATABASE_URL','portfolio_admin');
   const admin=getAdminPool();
@@ -42,6 +42,11 @@ async function main(){
   owned=true;
   stage='prepare';
   await prepare(admin,ids);
+  if(process.argv[2]==='--prepare-recovery'){
+   console.log('OK: recovery fixtures prepared; run --cleanup before another integration run');
+   owned=false;
+   return;
+  }
   process.env.PORTFOLIO_SOURCE='postgres';
   process.env.PORTFOLIO_PROFILE_ID=ids.profile;
   const app=require('../app');
