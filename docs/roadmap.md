@@ -5,7 +5,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | 1 Preparación | 2–3 | En curso |
 | 2 Arquitectura | 4–6 | Implementada; revisión visual final pendiente |
 | 3 Persistencia | 5–8 | Esquema y pruebas completos; cierre operativo pendiente |
-| 4 Backend | 6–9 | En curso: 4.1–4.9 completas |
+| 4 Backend | 6–9 | Completa: 4.1–4.10 |
 | 5 Seguridad | 4–6 | Pendiente |
 | 6 Administración | 8–12 | Pendiente |
 | 7 Multimedia | 3–5 | Pendiente |
@@ -58,7 +58,7 @@ Conexión, repositorios dinámicos, servicios, CRUD, validación, estados HTTP, 
 - [x] 4.7 OpenAPI: contrato público, 10 pruebas HTTP y lint Redocly sin errores (una advertencia localhost). Ver [OpenAPI](openapi.md).
 - [x] 4.8 Pruebas de integración API: 12 escenarios reales, limpieza y recuperación verificadas. Ver database/README.md.
 - [x] 4.9 Transición gradual validada: 205 pruebas, 12 escenarios de integración, build y cuatro vistas en modo estático. Activación real y retirada física diferidas. Ver [transición](transicion-datos.md).
-- [ ] 4.10 Validación y documentación final.
+- [x] 4.10 Validación y documentación final: 205 pruebas, 12 escenarios reales, build, auditorías sin vulnerabilidades reportadas y permisos revalidados el 16/12/2026. Ver [cierre](cierre-backend.md).
 Salida: consultas persistentes y contratos verificados.
 ## 5. Autenticación y seguridad
 Evaluar proveedor o implementación propia; login/logout, identidad administrativa, sesiones, autorización backend, guards frontend, permisos DB, protección de contacto y pruebas negativas. Sin registro público.
