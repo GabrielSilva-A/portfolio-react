@@ -1,0 +1,13 @@
+BEGIN;
+GRANT USAGE ON SCHEMA public TO portfolio_app;
+GRANT SELECT ON public.perfiles, public.categorias_tecnologias, public.tecnologias, public.proyectos, public.habilidades, public.experiencias, public.educacion, public.redes_sociales, public.proyecto_tecnologia TO portfolio_app;
+CREATE POLICY perfiles_lectura_publica ON public.perfiles FOR SELECT TO portfolio_app USING (true);
+CREATE POLICY categorias_tecnologias_lectura_publica ON public.categorias_tecnologias FOR SELECT TO portfolio_app USING (true);
+CREATE POLICY tecnologias_lectura_publica ON public.tecnologias FOR SELECT TO portfolio_app USING (true);
+CREATE POLICY proyectos_lectura_publica ON public.proyectos FOR SELECT TO portfolio_app USING (publicado);
+CREATE POLICY habilidades_lectura_publica ON public.habilidades FOR SELECT TO portfolio_app USING (visible);
+CREATE POLICY experiencias_lectura_publica ON public.experiencias FOR SELECT TO portfolio_app USING (visible);
+CREATE POLICY educacion_lectura_publica ON public.educacion FOR SELECT TO portfolio_app USING (visible);
+CREATE POLICY redes_sociales_lectura_publica ON public.redes_sociales FOR SELECT TO portfolio_app USING (visible);
+CREATE POLICY proyecto_tecnologia_lectura_publica ON public.proyecto_tecnologia FOR SELECT TO portfolio_app USING (EXISTS (SELECT 1 FROM public.proyectos p WHERE p.id = proyecto_tecnologia.proyecto_id AND p.publicado));
+COMMIT;
