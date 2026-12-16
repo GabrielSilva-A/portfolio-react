@@ -1,8 +1,10 @@
-const portfolioRepository = require('../repositories/portfolioRepository');
+const portfolioService = require('../services/portfolioService');
 
 async function getPortfolio(_req, res, next) {
   try {
-    return res.json(await portfolioRepository.getPortfolio());
+    const portfolio = await portfolioService.getPortfolio();
+    if (portfolio === null) return next({ code: 'PORTFOLIO_NOT_FOUND' });
+    return res.json(portfolio);
   } catch {
     return next({ code: 'PORTFOLIO_READ' });
   }
