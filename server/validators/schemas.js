@@ -21,9 +21,9 @@ const visibility = {visible:bool,orden:order};
 const dates = {fecha_inicio:date,fecha_finalizacion:nullable(date)};
 const schemas = {
  profile: [{nombre:required(100),titulo_profesional:required(150),descripcion:required(20000),email,ubicacion:nullable(str(150)),foto_perfil_url:optionalUrl},['nombre','titulo_profesional','descripcion','email']],
- category: [{nombre:required(100),descripcion:optionalText,orden},['nombre']],
+ category: [{nombre:required(100),descripcion:optionalText,orden:order},['nombre']],
  technology: [{categoria_id:uuid,nombre:required(100),descripcion:optionalText,icono:nullable(str(150)),sitio_web:optionalUrl},['categoria_id','nombre']],
- project: [{titulo:required(150),slug:v=>required(160)(v)&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v),descripcion_corta:nullable(str(300)),descripcion_completa:optionalText,problema_resuelto:optionalText,solucion_implementada:optionalText,rol_desempenado:optionalText,github_url:optionalUrl,demo_url:optionalUrl,imagen_portada_url:optionalUrl,fecha_inicio:nullable(date),fecha_finalizacion:nullable(date),estado:choice('Planificado','En desarrollo','Finalizado'),publicado:bool,destacado:bool,orden},['titulo','slug']],
+ project: [{titulo:required(150),slug:v=>required(160)(v)&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v),descripcion_corta:nullable(str(300)),descripcion_completa:optionalText,problema_resuelto:optionalText,solucion_implementada:optionalText,rol_desempenado:optionalText,github_url:optionalUrl,demo_url:optionalUrl,imagen_portada_url:optionalUrl,fecha_inicio:nullable(date),fecha_finalizacion:nullable(date),estado:choice('Planificado','En desarrollo','Finalizado'),publicado:bool,destacado:bool,orden:order},['titulo','slug']],
  skill: [{tecnologia_id:uuid,nivel:choice('Básico','Intermedio','Avanzado','Experto'),descripcion:optionalText,...visibility},['tecnologia_id','nivel']],
  experience: [{organizacion:required(150),puesto:required(150),descripcion:optionalText,...dates,...visibility},['organizacion','puesto','fecha_inicio']],
  education: [{institucion:required(150),titulo:required(150),descripcion:optionalText,...dates,estado:choice('En curso','Finalizado','Interrumpido'),...visibility},['institucion','titulo','fecha_inicio','estado']],
