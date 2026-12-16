@@ -97,3 +97,10 @@ npm run build
 ```
 - Resultados: permisos administrativos 9/9, CRUD SQL de perfiles/proyectos y rollback; escritura pública bloqueada; ocho repositorios CRUD reales con rollback; relaciones con asociación, orden, reemplazo, rollback por FK, perfil incorrecto y eliminación; limpieza de fixtures confirmada por script; diez restricciones negativas con SAVEPOINT y rollback final.
 - El script de relaciones confirma fixtures temporalmente y los elimina por UUID; una interrupción abrupta puede dejar residuos. No se realizó conteo administrativo independiente posterior a esta última serie. Concurrencia real, validación completa de entradas, autenticación, rutas admin, auditoría de otros esquemas y respaldo/restauración siguen pendientes. Alcance actual: un portfolio; multi-tenant aplazado. No se migraron datos reales.
+
+
+## 4.8 — Integración HTTP (16/12/2026)
+
+Evidencia local reportada por el usuario: e9ddf91, 12 escenarios INT-001 a INT-012 correctos; HTTP 200/404/500, publicación, visibilidad, orden de tecnologías, contrato de respuesta OpenAPI y limpieza. En 10b16c8: 10 scripts con sintaxis correcta, 201/201 pruebas en 19 archivos, typecheck correcto, build 171 ms. En 7678b0b: preparación de recuperación y limpieza desde procesos separados correctas; Test-Path del journal devuelve False.
+
+Desde la raíz, ejecutar `node --env-file=.env server/scripts/checkApiIntegration.js`. Requiere las conexiones portfolio_app y portfolio_admin al proyecto de desarrollo actual. No forma parte de npm test. Crea 17 filas temporales con UUID exclusivos y las elimina verificando ausencia. El journal .env.integration-fixtures.json queda excluido de Git. Para recuperar, detener primero cualquier proceso de integración y ejecutar el mismo comando con --cleanup. --prepare-recovery crea deliberadamente fixtures persistentes para probar la recuperación; ejecutar luego --cleanup. No usar simultáneamente. No se verificaron cierres abruptos reales ni concurrencia; no ejecutar contra producción. SMTP real queda pendiente. El fallo de conexión local es deliberado y no altera Supabase.
