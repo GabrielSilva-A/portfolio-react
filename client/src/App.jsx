@@ -15,7 +15,7 @@ function App() {
   const [formStatus, setFormStatus] = useState(null);
 
   const [draft, setDraft] = useState(emptyDraft);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -24,8 +24,8 @@ function App() {
       .then(portfolio => {
         if (!controller.signal.aborted) setData(portfolio);
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setLoadFailed(true);
+      .catch(error => {
+        if (!controller.signal.aborted) setLoadFailed(error.message === 'PORTFOLIO_NOT_CONFIGURED' ? 'missing' : 'error');
       });
     return () => controller.abort();
   }, [attempt]);
@@ -33,9 +33,9 @@ function App() {
   if (loadFailed) {
     return (
       <main className="loading load-error">
-        <p role="alert">No pudimos cargar el portfolio.</p>
+        <p role="alert">{loadFailed === 'missing' ? 'El portfolio todavía no está disponible.' : 'No pudimos cargar el portfolio.'}</p>
         <button className="btn btn-primary" onClick={() => {
-          setLoadFailed(false);
+          setLoadFailed(null);
           setAttempt(value => value + 1);
         }}>Reintentar</button>
       </main>
