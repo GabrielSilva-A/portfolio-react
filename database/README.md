@@ -31,7 +31,7 @@ UUID en entidades; timestamps con zona horaria en todas las tablas. Trigger BEFO
 
 ## Operación
 - Migración inicial no idempotente: ejecutar una sola vez en una base Supabase nueva y vacía, con administrador, mediante SQL Editor o integración de Supabase. No repetir en el proyecto actual. Mantener migraciones posteriores numeradas, sin reescribir las aplicadas. Registrar commit, entorno, fecha y resultado.
-- Las tablas tienen RLS y revocación de permisos a PUBLIC, anon, authenticated y service_role. No hay políticas ni rol de Express todavía. No abrir permisos para solucionar errores de conexión.
+- Las tablas tienen RLS y revocación de permisos a PUBLIC, anon, authenticated y service_role. Existe el rol limitado portfolio_app (migración 002); LOGIN activado localmente por el usuario, sin privilegios sobre las tablas public ni políticas todavía. No abrir permisos para solucionar errores de conexión.
 - No migrar fixtures estáticos: decisión del usuario. Mantener fallback actual hasta etapa 4; datos reales se cargarán desde administración.
 - Prueba [001_integridad.sql](tests/001_integridad.sql): ejecutar como administrador en desarrollo, mediante SQL Editor o integración. El bloque PL/pgSQL revierte fixtures mediante excepción controlada; cualquier fallo inesperado aborta. Esperar OK: integridad, trigger, cascada, RLS y permisos; fixtures revertidos. No ejecutar como migración.
 - Alternativa PowerShell si psql está instalado: configurar PGHOST, PGPORT, PGDATABASE, PGUSER y PGSSLMODE=require con valores de Connect del proyecto de desarrollo, sin guardar contraseña en Git; psql solicita contraseña cuando corresponda.
@@ -49,4 +49,16 @@ pg_restore --list <archivo.dump>
 El comando usa variables PG* de la sesión; sustituir el marcador de archivo por ruta real. El dump excluye otros esquemas, Auth, Storage y permisos; no es respaldo integral de Supabase. Guardar cifrado y no subir a Git. Restaurar primero en entorno aislado vacío con pg_restore --exit-on-error --no-owner --no-privileges, revisar objetos y reaplicar permisos explícitos del esquema antes de habilitar acceso. No restaurar sobre producción ni usar --clean sin plan. Verificar conteos, restricciones, RLS y pruebas adaptadas al estado de permisos. Ensayo de restauración pendiente; no se creó un backup ni se verificó disponibilidad de otro proyecto gratuito.
 
 ## Pendientes
-Panel de Supabase mostraba GitHub GabrielSilva-A/Porfolio-flask, distinto del repo de trabajo portfolio-react. Revisar integración y desactivar automatismos incorrectos antes de vincular la rama adecuada; no se modificó la integración. No confundir rama main de Supabase con rama Git. Conexión Express, rol mínimo, políticas, autenticación y prueba HTTP pendientes. Certificados, CV y almacenamiento de objetos fuera del esquema inicial.
+Panel de Supabase mostraba GitHub GabrielSilva-A/Porfolio-flask, distinto del repo de trabajo portfolio-react. Revisar integración y desactivar automatismos incorrectos antes de vincular la rama adecuada; no se modificó la integración. No confundir rama main de Supabase con rama Git. Conexión PostgreSQL desde el script Node.js y rol mínimo validados; integración de repositorios Express, políticas, autenticación de administradores y prueba HTTP pendientes. Certificados, CV y almacenamiento de objetos fuera del esquema inicial.
+
+## Conexión local PostgreSQL — misión 4.1
+- Node.js 24, pg 8.23.1; pool bajo demanda en server/config/database.js, máximo inicial 5, timeout conexión 5000 ms e inactividad 30000 ms.
+- Copiar los nombres de variables de .env.example al .env local sin sobrescribir SMTP. Usar URI Session pooler de Connect con usuario portfolio_app.<project-ref> y contraseña propia codificada para URI. No incluir parámetros de consulta en la URI.
+- Descargar la CA oficial desde Database Settings / SSL Configuration del proyecto, guardar como .env.supabase-ca.crt y configurar DATABASE_CA_FILE=./.env.supabase-ca.crt. No desactivar rejectUnauthorized. Los dos archivos están excluidos de Git; verificar con git check-ignore y git ls-files.
+- Diagnóstico: TCP 5432 correcto; SELF_SIGNED_CERT_IN_CHAIN persistió con --use-system-ca y se resolvió con la CA oficial. No se cambió la contraseña ni se concedieron permisos para resolver TLS.
+```powershell
+node --env-file=.env server/scripts/checkDatabase.js
+npm test
+npm run build
+```
+- Validación local 16/12/2026: PostgreSQL OK: portfolio_app (SELECT 1 y current_user); 39/39 pruebas Vitest, 6 archivos, typecheck correcto, build Vite 178 ms. Evidencia: terminal del usuario. Las ocho pruebas nuevas validan configuración, no sustituyen pruebas de integración SQL. Express sigue usando el repositorio estático. Próximo paso: permisos de lectura y RLS; no habilitar escrituras públicas.
