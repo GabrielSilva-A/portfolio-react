@@ -64,3 +64,13 @@ it('admite un proyecto sin imagen y sin tecnologías', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...data, projects })));
   expect((await getPortfolioData()).projects).toEqual(projects);
 });
+
+it('distinguishes an unconfigured profile from a network failure', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null,{status:404})));
+  await expect(getPortfolioData()).rejects.toThrow('PORTFOLIO_NOT_CONFIGURED');
+});
+it('accepts a configured profile with empty public lists', async () => {
+  const empty={...data,projects:[],skills:[],experience:[],education:[],social_links:{}};
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json(empty)));
+  expect(await getPortfolioData()).toEqual(empty);
+});
