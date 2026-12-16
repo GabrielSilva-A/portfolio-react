@@ -8,35 +8,7 @@ const service=requireCjs('../services/portfolioService.js');
 const mailer=requireCjs('nodemailer');
 const sendMail=vi.fn();
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllEnvs();sendMail.mockReset();});
-// Deliberately limited to response schema keywords used in this contract.
-// Unknown keywords fail rather than silently passing.
-function check(schema,value){
- const supported=['$ref','type','const','properties','required','items','additionalProperties'];
- for(const key of Object.keys(schema)) expect(supported).toContain(key);
- if(schema.$ref){
-   const prefix='#/components/schemas/';
-   expect(schema.$ref.startsWith(prefix)).toBe(true);
-   const target=spec.components.schemas[schema.$ref.slice(prefix.length)];
-   expect(target).toBeDefined();
-   return check(target,value);
- }
- if(Object.hasOwn(schema,'const')) expect(value).toBe(schema.const);
- if(schema.type==='string') expect(typeof value).toBe('string');
- else if(schema.type==='array'){
-   expect(Array.isArray(value)).toBe(true);
-   for(const item of value) check(schema.items,item);
- } else if(schema.type==='object'){
-   expect(value).not.toBeNull();
-   expect(typeof value).toBe('object');
-   expect(Array.isArray(value)).toBe(false);
-   for(const key of schema.required??[]) expect(Object.hasOwn(value,key)).toBe(true);
-   for(const [key,item] of Object.entries(value)){
-     if(Object.hasOwn(schema.properties??{},key)) check(schema.properties[key],item);
-     else if(schema.additionalProperties===false) throw new Error('Unexpected response property: '+key);
-     else if(typeof schema.additionalProperties==='object') check(schema.additionalProperties,item);
-   }
- } else if(schema.type!==undefined) throw new Error('Unsupported schema type');
-}
+const {check}=requireCjs('../scripts/checkResponseSchema.js');
 function response(path,method,status,res){
  expect(res.status).toBe(status);
  expect(res.headers['content-type']).toMatch(/application\/json/);
