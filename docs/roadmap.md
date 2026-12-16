@@ -5,7 +5,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | 1 Preparación | 2–3 | En curso |
 | 2 Arquitectura | 4–6 | Implementada; revisión visual final pendiente |
 | 3 Persistencia | 5–8 | Esquema y pruebas completos; cierre operativo pendiente |
-| 4 Backend | 6–9 | En curso: 4.1–4.7 completas |
+| 4 Backend | 6–9 | En curso: 4.1–4.8 completas |
 | 5 Seguridad | 4–6 | Pendiente |
 | 6 Administración | 8–12 | Pendiente |
 | 7 Multimedia | 3–5 | Pendiente |
@@ -56,7 +56,7 @@ Conexión, repositorios dinámicos, servicios, CRUD, validación, estados HTTP, 
 - [x] 4.5 CRUD interno, pool administrativo y pruebas reales (141 tests, nueve repositorios, diez restricciones; 16/12/2026). Ver [evidencia](../database/README.md).
 - [x] 4.6 Validaciones y errores: 191 pruebas aprobadas; integración administrativa diferida a etapa 5/6. Ver [validación](validacion.md).
 - [x] 4.7 OpenAPI: contrato público, 10 pruebas HTTP y lint Redocly sin errores (una advertencia localhost). Ver [OpenAPI](openapi.md).
-- [ ] 4.8 Pruebas de integración API.
+- [x] 4.8 Pruebas de integración API: 12 escenarios reales, limpieza y recuperación verificadas. Ver database/README.md.
 - [ ] 4.9 Retiro gradual de datos estáticos.
 - [ ] 4.10 Validación y documentación final.
 Salida: consultas persistentes y contratos verificados.
