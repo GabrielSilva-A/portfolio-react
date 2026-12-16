@@ -76,7 +76,7 @@ async function main(){
    process.env.DATABASE_URL='postgresql://portfolio_app:invalid@127.0.0.1:1/postgres';
    process.env.DATABASE_CONNECTION_TIMEOUT_MS='1000';
    process.env.PORTFOLIO_PROFILE_ID=ids.profile;
-   const failure=await request(app).get('/api/portfolio').expect(500).expect('Content-Type',/application\\/json/);
+   const failure=await request(app).get('/api/portfolio').expect(500).expect('Content-Type',/application\/json/);
    assert.deepEqual(failure.body,{success:false,message:'No se pudo cargar el portfolio en este momento.'});
    check(spec.paths['/api/portfolio'].get.responses['500'].content['application/json'].schema,failure.body);
    console.log('OK: INT-010 connection failure');
