@@ -5,7 +5,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | 1 Preparación | 2–3 | En curso |
 | 2 Arquitectura | 4–6 | Implementada; revisión visual final pendiente |
 | 3 Persistencia | 5–8 | Esquema y pruebas completos; cierre operativo pendiente |
-| 4 Backend | 6–9 | En curso: 4.1–4.5 completas |
+| 4 Backend | 6–9 | En curso: 4.1–4.6 completas |
 | 5 Seguridad | 4–6 | Pendiente |
 | 6 Administración | 8–12 | Pendiente |
 | 7 Multimedia | 3–5 | Pendiente |
@@ -54,7 +54,7 @@ Conexión, repositorios dinámicos, servicios, CRUD, validación, estados HTTP, 
 - [x] 4.3 Repositorio dinámico.
 - [x] 4.4 Servicios y controladores; HTTP real validado.
 - [x] 4.5 CRUD interno, pool administrativo y pruebas reales (141 tests, nueve repositorios, diez restricciones; 16/12/2026). Ver [evidencia](../database/README.md).
-- [ ] 4.6 Validaciones y errores.
+- [x] 4.6 Validaciones y errores: 191 pruebas aprobadas; integración administrativa diferida a etapa 5/6. Ver [validación](validacion.md).
 - [ ] 4.7 OpenAPI.
 - [ ] 4.8 Pruebas de integración API.
 - [ ] 4.9 Retiro gradual de datos estáticos.
