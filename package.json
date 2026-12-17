@@ -8,7 +8,7 @@
     "server": "node --env-file-if-exists=.env server/index.js",
     "build": "vite build --config client/vite.config.mjs",
     "start": "node --env-file-if-exists=.env server/index.js",
-    "test": "vitest run --pool=threads --maxWorkers=2",
+    "test": "vitest run --pool=threads --maxWorkers=2 --reporter=dot",
     "test:watch": "vitest --pool=threads --maxWorkers=2",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run typecheck && npm run check:syntax",
