@@ -10,8 +10,9 @@ function setup() {
   const row = { user_id: userId, expires_at: new Date(Date.now()+3600000) };
   const repository = { create: vi.fn().mockResolvedValue(row), findActive: vi.fn().mockResolvedValue({ ...row, encrypted_token: createSessionCrypto(env).encrypt('token',hash) }), touch: vi.fn().mockResolvedValue(row), revokeAndReturn: vi.fn().mockResolvedValue(null) };
   const getUser = vi.fn().mockResolvedValue({ data: { user }, error: null });
-  const service = createSessionService({ env, auth, repository, clientFactory: () => ({ auth: { getUser } }) });
-  return { service, auth, repository, getUser, id, env };
+  const remoteLogout = vi.fn().mockResolvedValue(undefined);
+  const service = createSessionService({ env, auth, repository, remoteLogout, clientFactory: () => ({ auth: { getUser } }) });
+  return { service, auth, repository, getUser, id, env, remoteLogout };
 }
 describe('session service', () => {
   it('creates an opaque session without returning provider tokens', async () => {
@@ -67,6 +68,25 @@ describe('session service', () => {
     expect(repository.revokeAndReturn).not.toHaveBeenCalled();
     await service.logout(id);
     expect(repository.revokeAndReturn).toHaveBeenCalledWith(hashSessionId(id));
+  });
+  it('revokes locally before remote logout', async () => {
+    const { service, id, repository, remoteLogout, env } = setup();
+    repository.revokeAndReturn.mockResolvedValue({ encrypted_token: createSessionCrypto(env).encrypt('token', hashSessionId(id)) });
+    await service.logout(id);
+    expect(remoteLogout).toHaveBeenCalledWith('token');
+    expect(repository.revokeAndReturn.mock.invocationCallOrder[0]).toBeLessThan(remoteLogout.mock.invocationCallOrder[0]);
+  });
+  it('skips remote logout for absent session', async () => {
+    const { service, id, remoteLogout } = setup();
+    await service.logout(id);
+    expect(remoteLogout).not.toHaveBeenCalled();
+  });
+  it('tolerates remote failure without restoring session', async () => {
+    const { service, id, repository, remoteLogout, env } = setup();
+    repository.revokeAndReturn.mockResolvedValue({ encrypted_token: createSessionCrypto(env).encrypt('token', hashSessionId(id)) });
+    remoteLogout.mockRejectedValue(new Error('offline'));
+    await expect(service.logout(id)).resolves.toBeUndefined();
+    expect(repository.create).not.toHaveBeenCalled();
   });
   it('reports failed revocation', async () => {
     const { service, id, repository } = setup();
