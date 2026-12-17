@@ -38,6 +38,20 @@ describe('session repository', () => {
   it('revocation is idempotent', async () => {
     expect(await setup().repo.revoke(hash)).toBe(false);
   });
+  it('atomically deletes and returns encrypted token', async () => {
+    const row = { encrypted_token: Buffer.alloc(40) };
+    const { repo, query } = setup([row]);
+    expect(await repo.revokeAndReturn(hash)).toEqual(row);
+    expect(query).toHaveBeenCalledExactlyOnceWith('DELETE FROM portfolio_security.sessions WHERE token_hash = $1 RETURNING encrypted_token', [hash]);
+  });
+  it('returns null when already revoked', async () => {
+    expect(await setup().repo.revokeAndReturn(hash)).toBeNull();
+  });
+  it.each([null, undefined, new Date(NaN)])('rejects invalid expiry before SQL', async expiresAt => {
+    const { repo, query } = setup();
+    await expect(repo.create({ hash, expiresAt })).rejects.toThrow('Invalid session expiry');
+    expect(query).not.toHaveBeenCalled();
+  });
   it('cleans expired or inactive sessions', async () => {
     const { repo, query } = setup([], 2);
     expect(await repo.cleanup()).toBe(2);
