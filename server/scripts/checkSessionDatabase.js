@@ -26,6 +26,16 @@ async function main() {
     assert.equal(await repo.touch(hash), null);
     assert.equal(await repo.revoke(hash), false);
     console.log('OK: revocacion e idempotencia');
+    const atomicHash = hashSessionId(createSessionId());
+    const atomicToken = crypto.encrypt('synthetic-atomic-token', atomicHash);
+    await repo.create({ hash: atomicHash, userId, encryptedToken: atomicToken, expiresAt: new Date(Date.now() + 3600000) });
+    const revoked = await repo.revokeAndReturn(atomicHash);
+    assert.deepEqual(revoked.encrypted_token, atomicToken);
+    assert.equal(crypto.decrypt(revoked.encrypted_token, atomicHash), 'synthetic-atomic-token');
+    assert.equal(await repo.findActive(atomicHash), null);
+    assert.equal(await repo.touch(atomicHash), null);
+    assert.equal(await repo.revokeAndReturn(atomicHash), null);
+    console.log('OK: revocacion atomica y recuperacion del token cifrado');
     const expired = hashSessionId(createSessionId());
     await client.query(`INSERT INTO portfolio_security.sessions
       (token_hash,user_id,encrypted_token,created_at,last_seen_at,expires_at)
