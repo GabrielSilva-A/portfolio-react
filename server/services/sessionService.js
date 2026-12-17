@@ -61,7 +61,7 @@ function createSessionService({
     let hash;
     try { hash = hashSessionId(id); }
     catch { return; }
-    try { await repository.revoke(hash); }
+    try { await repository.revokeAndReturn(hash); }
     catch { throw failure('AUTH_UNAVAILABLE'); }
   }
   return { login, me, logout };
