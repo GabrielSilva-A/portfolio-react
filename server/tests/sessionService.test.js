@@ -8,7 +8,7 @@ function setup() {
   const user = { id: userId, is_anonymous: false, email_confirmed_at: 'confirmed' };
   const auth = { authenticate: vi.fn().mockResolvedValue({ userId, session: { access_token: 'token', expires_at: Math.floor(Date.now()/1000)+3600 } }) };
   const row = { user_id: userId, expires_at: new Date(Date.now()+3600000) };
-  const repository = { create: vi.fn().mockResolvedValue(row), findActive: vi.fn().mockResolvedValue({ ...row, encrypted_token: createSessionCrypto(env).encrypt('token',hash) }), touch: vi.fn().mockResolvedValue(row), revoke: vi.fn().mockResolvedValue(true) };
+  const repository = { create: vi.fn().mockResolvedValue(row), findActive: vi.fn().mockResolvedValue({ ...row, encrypted_token: createSessionCrypto(env).encrypt('token',hash) }), touch: vi.fn().mockResolvedValue(row), revokeAndReturn: vi.fn().mockResolvedValue(null) };
   const getUser = vi.fn().mockResolvedValue({ data: { user }, error: null });
   const service = createSessionService({ env, auth, repository, clientFactory: () => ({ auth: { getUser } }) });
   return { service, auth, repository, getUser, id, env };
@@ -64,13 +64,13 @@ describe('session service', () => {
   it('revokes locally and tolerates absent identifier', async () => {
     const { service, id, repository } = setup();
     await service.logout(undefined);
-    expect(repository.revoke).not.toHaveBeenCalled();
+    expect(repository.revokeAndReturn).not.toHaveBeenCalled();
     await service.logout(id);
-    expect(repository.revoke).toHaveBeenCalledWith(hashSessionId(id));
+    expect(repository.revokeAndReturn).toHaveBeenCalledWith(hashSessionId(id));
   });
   it('reports failed revocation', async () => {
     const { service, id, repository } = setup();
-    repository.revoke.mockRejectedValue(new Error('offline'));
+    repository.revokeAndReturn.mockRejectedValue(new Error('offline'));
     await expect(service.logout(id)).rejects.toMatchObject({ code:'AUTH_UNAVAILABLE' });
   });
 });
