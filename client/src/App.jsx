@@ -7,10 +7,11 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/Projects';
 import Contact from './pages/Contact';
+import Admin from './pages/Admin';
 
 const emptyDraft = { name: '', email: '', subject: '', message: '' };
 
-function App() {
+function PublicPortfolio() {
   const [data, setData] = useState(null);
   const [formStatus, setFormStatus] = useState(null);
 
@@ -77,6 +78,10 @@ function App() {
       <Footer name={data.name} socialLinks={data.social_links} />
     </>
   );
+}
+
+function App() {
+  return <Routes><Route path="/admin" element={<Admin />} /><Route path="/*" element={<PublicPortfolio />} /></Routes>;
 }
 
 export default App;
