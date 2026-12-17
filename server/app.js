@@ -3,6 +3,7 @@ const path = require('path');
 const apiRoutes = require('./routes/api');
 const errorHandler = require('./middlewares/errorHandler');
 
+function createApp({ router = apiRoutes } = {}) {
 const app = express();
 
 app.use(['/api/auth', '/api/admin'], (req, res, next) => {
@@ -12,7 +13,7 @@ app.use(['/api/auth', '/api/admin'], (req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use('/api', apiRoutes);
+app.use('/api', router);
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Ruta no encontrada.' }));
 
 if (process.env.NODE_ENV === 'production') {
@@ -27,4 +28,7 @@ if (process.env.NODE_ENV === 'production') {
 
 app.use(errorHandler);
 
-module.exports = app;
+return app;
+}
+module.exports = createApp();
+module.exports.createApp = createApp;
