@@ -3,7 +3,7 @@ const readline = require('node:readline');
 const { Writable } = require('node:stream');
 const { createSessionService } = require('../services/sessionService');
 const { createService } = require('../services/authService');
-const { createAuthClient } = require('../services/supabaseAuth');
+const { createAuthClient, revokeProviderSession } = require('../services/supabaseAuth');
 const { closeAuthPool } = require('../config/authDatabase');
 
 async function main() {
@@ -18,7 +18,11 @@ async function main() {
   const client = createAuthClient();
   let authenticated = false;
   const baseAuth = createService({ clientFactory: () => client });
-  const service = createSessionService({ auth: { async authenticate(email, password) {
+  let remoteConfirmed = false;
+  const service = createSessionService({ remoteLogout: async token => {
+    await revokeProviderSession(token);
+    remoteConfirmed = true;
+  }, auth: { async authenticate(email, password) {
     const result = await baseAuth.authenticate(email, password);
     authenticated = true;
     return result;
@@ -42,15 +46,17 @@ async function main() {
     await assert.rejects(service.me(id), { code: 'AUTH_REQUIRED' });
     await service.logout(id);
     console.log('OK: revocacion local e idempotencia');
+    assert.equal(remoteConfirmed, true, 'Remote logout must succeed');
+    console.log('OK: adaptador HTTP de revocacion remota');
   } finally {
     rl.close();
     try {
       if (id) await service.logout(id);
     } finally {
-      if (authenticated) {
+      if (authenticated && !remoteConfirmed) {
         const { error } = await client.auth.signOut({ scope: 'local' });
         if (error) throw new Error('PROVIDER_CLEANUP_FAILED');
-        console.log('OK: cierre remoto de sesion de prueba');
+        console.log('OK: limpieza remota alternativa de sesion de prueba');
       }
     }
   }
