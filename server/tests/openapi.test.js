@@ -22,7 +22,11 @@ function mockMail(){
 }
 describe('OpenAPI response contract',()=>{
  it('checks documented response examples',()=>{
-   for(const path of Object.values(spec.paths)) for(const operation of Object.values(path)) for(const res of Object.values(operation.responses)){
+   for(const path of Object.values(spec.paths)) for(const operation of Object.values(path)) for(const [status,res] of Object.entries(operation.responses)){
+     if(status === '204') {
+       expect(res.content).toBeUndefined();
+       continue;
+     }
      const media=res.content['application/json'];
      if(media.example) check(media.schema,media.example);
    }
