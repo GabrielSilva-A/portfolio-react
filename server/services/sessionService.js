@@ -1,5 +1,5 @@
 const { createService } = require('./authService');
-const { createAuthClient } = require('./supabaseAuth');
+const { createAuthClient, revokeProviderSession } = require('./supabaseAuth');
 const { createSessionRepository } = require('../repositories/sessionRepository');
 const { createSessionId, hashSessionId, createSessionCrypto } = require('./sessionCrypto');
 const failure = code => Object.assign(new Error(code), { code });
@@ -9,6 +9,7 @@ function createSessionService({
   auth = createService({ env }),
   repository = createSessionRepository(),
   clientFactory = () => createAuthClient(env),
+  remoteLogout = token => revokeProviderSession(token, env),
   cryptoFactory = () => createSessionCrypto(env)
 } = {}) {
   function parseId(id) {
@@ -61,8 +62,15 @@ function createSessionService({
     let hash;
     try { hash = hashSessionId(id); }
     catch { return; }
-    try { await repository.revokeAndReturn(hash); }
+    let row;
+    try { row = await repository.revokeAndReturn(hash); }
     catch { throw failure('AUTH_UNAVAILABLE'); }
+    if (!row) return;
+    try {
+      await remoteLogout(cryptoFactory().decrypt(row.encrypted_token, hash));
+    } catch {
+      console.warn('AUTH_REMOTE_LOGOUT_FAILED');
+    }
   }
   return { login, me, logout };
 }
