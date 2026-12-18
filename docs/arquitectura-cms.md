@@ -27,3 +27,19 @@ Contrato OpenAPI antes de rutas; pruebas de autorización, CSRF, validación, co
 ## Límites
 
 El cierre funcional de fase 5 no autoriza despliegue público. Mantener pendientes de seguridad documentados en cierre-autenticacion.md. Validación local con npm run verify; base 302 pruebas. No activar GitHub Actions.
+
+## Seguimiento de la fase 6
+
+| Misión | Módulo | Estado |
+|---|---|---|
+| 6.1 | Arquitectura administrativa | Definida |
+| 6.2 | Perfil personal y estructura base del panel | Implementada; validación real pendiente ([evidencia](cms-perfil.md)) |
+| 6.3 | Categorías y tecnologías | Pendiente |
+| 6.4 | Proyectos | Pendiente |
+| 6.5 | Asociación de tecnologías | Pendiente |
+| 6.6 | Habilidades | Pendiente |
+| 6.7 | Experiencia laboral | Pendiente |
+| 6.8 | Educación | Pendiente |
+| 6.9 | Redes sociales | Pendiente |
+| 6.10 | Publicación y visibilidad | Pendiente |
+| 6.11 | Pruebas integrales | Pendiente |

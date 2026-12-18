@@ -10,6 +10,13 @@ function check(schema,value){
   assert.ok(target);
   return check(target,value);
  }
+ if(Array.isArray(schema.type)){
+  assert.ok(schema.type.length>0 && schema.type.every(type=>['string','null'].includes(type)),'Unsupported schema type union');
+  const type=value===null?'null':typeof value;
+  assert.ok(schema.type.includes(type),'Unexpected union type');
+  return check({...schema,type},value);
+ }
+ if(schema.type==='null') assert.equal(value,null);
  if(Object.hasOwn(schema,'const')) assert.equal(value,schema.const);
  if(schema.type==='string') assert.equal(typeof value,'string');
  else if(schema.type==='array'){
@@ -23,6 +30,6 @@ function check(schema,value){
    else if(schema.additionalProperties===false) throw new Error('Unexpected response property: '+key);
    else if(typeof schema.additionalProperties==='object') check(schema.additionalProperties,item);
   }
- }else if(schema.type!==undefined) throw new Error('Unsupported schema type');
+ }else if(schema.type!==undefined && schema.type!=='null') throw new Error('Unsupported schema type');
 }
 module.exports={check};

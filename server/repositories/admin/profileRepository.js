@@ -33,6 +33,11 @@ function createRepository(poolProvider) {
     const placeholders = pairs.map((_, i) => '$' + (i + 1)).join(', ');
     return one('INSERT INTO public.perfiles (' + columns + ') VALUES (' + placeholders + ') RETURNING *', pairs.map(([, value]) => value));
   }
+  // Two rows suffice to distinguish an empty, unique or ambiguous profile.
+  async function listProfileCandidates() {
+    const result = await poolProvider().query('SELECT * FROM public.perfiles ORDER BY id LIMIT 2', []);
+    return result.rows;
+  }
   async function getProfileById(id) {
     validateId(id);
     return one('SELECT * FROM public.perfiles WHERE id = $1', [id]);
@@ -47,7 +52,7 @@ function createRepository(poolProvider) {
     validateId(id);
     return one('DELETE FROM public.perfiles WHERE id = $1 RETURNING *', [id]);
   }
-  return { createProfile, getProfileById, updateProfile, deleteProfile };
+  return { createProfile, listProfileCandidates, getProfileById, updateProfile, deleteProfile };
 }
 
 module.exports = { createRepository };

@@ -9,7 +9,9 @@ const app = express();
 app.use(['/api/auth', '/api/admin'], (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
-}, express.json({ limit: '8kb' }));
+});
+app.use('/api/auth', express.json({ limit: '8kb' }));
+app.use('/api/admin', express.json({ limit: '256kb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
