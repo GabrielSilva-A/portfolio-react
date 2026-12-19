@@ -4,19 +4,21 @@ const { submitContact } = require('../controllers/contactController');
 
 const { validateContact, validateBody, validateUuidParam } = require('../middlewares/validate');
 
+const { createAdminProjectController } = require('../controllers/adminProjectController');
 const { createAdminCatalogController } = require('../controllers/adminCatalogController');
 const { createAdminProfileController } = require('../controllers/adminProfileController');
 const { createAuthController } = require('../controllers/authController');
 const { createCsrfGuard } = require('../middleware/sessionSecurity');
 const { createRequireAdmin } = require('../middleware/requireAdmin');
 const { createAuthRateLimit } = require('../middleware/authRateLimit');
-function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService } = {}) {
+function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService } = {}) {
 const router = express.Router();
 const auth = createAuthController({ env, service });
 const csrf = createCsrfGuard(env);
 const requireAdmin = createRequireAdmin({ service });
 const profile = createAdminProfileController({ profileService });
 const catalog = createAdminCatalogController({ catalogService });
+const projects = createAdminProjectController({ projectService });
 router.post('/auth/login', csrf, createAuthRateLimit(rateLimitOptions), auth.login);
 router.get('/auth/me', auth.me);
 router.post('/auth/logout', csrf, auth.logout);
@@ -34,6 +36,16 @@ for (const [resource, entity] of [['categories', 'category'], ['technologies', '
   router.patch(base + '/:id', csrf, validateUuidParam('id'), validateBody(entity, { partial: true }), controller.update);
   router.delete(base + '/:id', csrf, validateUuidParam('id'), controller.remove);
 }
+
+router.get('/admin/projects', projects.list);
+router.post('/admin/projects', csrf, validateBody('project'), projects.create);
+router.patch('/admin/projects/:id', csrf, validateUuidParam('id'), validateBody('project', { partial: true }), projects.update);
+router.delete('/admin/projects/:id', csrf, validateUuidParam('id'), (req, res, next) => {
+  if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object' || Object.keys(req.body).length !== 0) {
+    return next(Object.assign(new Error('VALIDATION_FAILED'), { code: 'VALIDATION_FAILED' }));
+  }
+  next();
+}, projects.remove);
 
 router.get('/portfolio', getPortfolio);
 router.post('/contact', validateContact, submitContact);
