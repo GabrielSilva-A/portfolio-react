@@ -2,19 +2,21 @@ const express = require('express');
 const { getPortfolio } = require('../controllers/portfolioController');
 const { submitContact } = require('../controllers/contactController');
 
-const { validateContact, validateBody } = require('../middlewares/validate');
+const { validateContact, validateBody, validateUuidParam } = require('../middlewares/validate');
 
+const { createAdminCatalogController } = require('../controllers/adminCatalogController');
 const { createAdminProfileController } = require('../controllers/adminProfileController');
 const { createAuthController } = require('../controllers/authController');
 const { createCsrfGuard } = require('../middleware/sessionSecurity');
 const { createRequireAdmin } = require('../middleware/requireAdmin');
 const { createAuthRateLimit } = require('../middleware/authRateLimit');
-function createRouter({ env = process.env, service, rateLimitOptions, profileService } = {}) {
+function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService } = {}) {
 const router = express.Router();
 const auth = createAuthController({ env, service });
 const csrf = createCsrfGuard(env);
 const requireAdmin = createRequireAdmin({ service });
 const profile = createAdminProfileController({ profileService });
+const catalog = createAdminCatalogController({ catalogService });
 router.post('/auth/login', csrf, createAuthRateLimit(rateLimitOptions), auth.login);
 router.get('/auth/me', auth.me);
 router.post('/auth/logout', csrf, auth.logout);
@@ -23,6 +25,15 @@ router.get('/admin/session', (req, res) => res.json(req.admin));
 router.get('/admin/profile', profile.get);
 router.post('/admin/profile', csrf, validateBody('profile'), profile.create);
 router.patch('/admin/profile', csrf, validateBody('profile', { partial: true }), profile.update);
+
+for (const [resource, entity] of [['categories', 'category'], ['technologies', 'technology']]) {
+  const base = '/admin/' + resource;
+  const controller = catalog[resource];
+  router.get(base, controller.list);
+  router.post(base, csrf, validateBody(entity), controller.create);
+  router.patch(base + '/:id', csrf, validateUuidParam('id'), validateBody(entity, { partial: true }), controller.update);
+  router.delete(base + '/:id', csrf, validateUuidParam('id'), controller.remove);
+}
 
 router.get('/portfolio', getPortfolio);
 router.post('/contact', validateContact, submitContact);
