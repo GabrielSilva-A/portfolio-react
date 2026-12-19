@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import CatalogEditor from './CatalogEditor';
+import ProjectEditor from './ProjectEditor';
 import ProfileEditor from './ProfileEditor';
 
-const upcoming = ['Proyectos', 'Asociación de tecnologías',
+const upcoming = ['Asociación de tecnologías',
   'Habilidades', 'Experiencia laboral', 'Educación', 'Redes sociales', 'Publicación y visibilidad'];
 
 export default function CmsPanel({ onSessionExpired, onSavingChange, onLogout, busy }) {
@@ -13,13 +14,14 @@ export default function CmsPanel({ onSessionExpired, onSavingChange, onLogout, b
       <ul>
         <li className={module === 'profile' ? 'cms-current' : ''}><button disabled={busy} aria-current={module === 'profile' ? 'page' : undefined} onClick={() => setModule('profile')}>Perfil personal</button></li>
         <li className={module === 'catalog' ? 'cms-current' : ''}><button disabled={busy} aria-current={module === 'catalog' ? 'page' : undefined} onClick={() => setModule('catalog')}>Categorías y tecnologías</button></li>
+        <li className={module === 'projects' ? 'cms-current' : ''}><button disabled={busy} aria-current={module === 'projects' ? 'page' : undefined} onClick={() => setModule('projects')}>Proyectos</button></li>
         {upcoming.map(name => <li key={name} className="cms-pending">{name}<small>Pendiente</small></li>)}
       </ul>
       <button className="cms-logout" onClick={onLogout} disabled={busy}>Cerrar sesión</button>
     </aside>
     <div className="cms-main">
-      <header className="cms-heading"><h1>{module === 'profile' ? 'Perfil personal' : 'Categorías y tecnologías'}</h1><p>Administrá la información que se guarda en PostgreSQL.</p></header>
-      {module === 'profile' ? <ProfileEditor onSessionExpired={onSessionExpired} onSavingChange={onSavingChange}/> : <CatalogEditor onSessionExpired={onSessionExpired} onSavingChange={onSavingChange}/>}
+      <header className="cms-heading"><h1>{module === 'profile' ? 'Perfil personal' : module === 'catalog' ? 'Categorías y tecnologías' : 'Proyectos'}</h1><p>Administrá la información que se guarda en PostgreSQL.</p></header>
+      {module === 'profile' ? <ProfileEditor onSessionExpired={onSessionExpired} onSavingChange={onSavingChange}/> : module === 'catalog' ? <CatalogEditor onSessionExpired={onSessionExpired} onSavingChange={onSavingChange}/> : <ProjectEditor onSessionExpired={onSessionExpired} onSavingChange={onSavingChange}/>}
       <p className="cms-note">Guardar contenido no cambia la fuente del portfolio público. La activación de contenido se completa en la misión de publicación.</p>
     </div>
   </div>;
