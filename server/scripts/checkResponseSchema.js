@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const spec=require('../../postman/specs/openapi.json');
 function check(schema,value){
- const supported=['$ref','type','const','properties','required','items','additionalProperties'];
+ const supported=['$ref','type','const','properties','required','items','additionalProperties','format','minLength','maxLength','pattern','minimum','maximum'];
  for(const key of Object.keys(schema)) assert.ok(supported.includes(key),'Unsupported keyword: '+key);
  if(schema.$ref){
   const prefix='#/components/schemas/';
@@ -18,7 +18,20 @@ function check(schema,value){
  }
  if(schema.type==='null') assert.equal(value,null);
  if(Object.hasOwn(schema,'const')) assert.equal(value,schema.const);
- if(schema.type==='string') assert.equal(typeof value,'string');
+ if(schema.type==='string') {
+  assert.equal(typeof value,'string');
+  if(schema.minLength!==undefined) assert.ok([...value].length>=schema.minLength);
+  if(schema.maxLength!==undefined) assert.ok([...value].length<=schema.maxLength);
+  if(schema.pattern!==undefined) assert.match(value,new RegExp(schema.pattern));
+  if(schema.format==='uuid') assert.match(value,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+  else if(schema.format==='date-time') { assert.match(value,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i); assert.ok(Number.isFinite(Date.parse(value))); }
+  else if(schema.format==='uri') assert.doesNotThrow(()=>new URL(value));
+  else if(schema.format!==undefined) throw new Error('Unsupported format: '+schema.format);
+ } else if(schema.type==='integer'){
+  assert.ok(Number.isInteger(value));
+  if(schema.minimum!==undefined) assert.ok(value>=schema.minimum);
+  if(schema.maximum!==undefined) assert.ok(value<=schema.maximum);
+ }
  else if(schema.type==='array'){
   assert.ok(Array.isArray(value));
   for(const item of value) check(schema.items,item);
