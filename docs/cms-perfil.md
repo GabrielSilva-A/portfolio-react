@@ -1,6 +1,6 @@
 # Misión 6.2 — Perfil personal
 
-**Estado:** implementada y verificada en entorno aislado. Pendiente: carga manual y comprobación con el Supabase de Gabriel.
+**Estado:** cerrada funcionalmente; validación local y manual con Supabase confirmada por Gabriel el 19/12/2026.
 Requisito RF-12; criterios de autorización CA-03 y persistencia CA-08. El cierre de la publicación (CA-01/07) corresponde a 6.10–6.11.
 
 ## Contrato y uso
@@ -40,3 +40,7 @@ La fuente pública no cambia aquí. Durante la carga inicial mantener PORTFOLIO_
 4. Ingresar con las credenciales administrativas. Si ya hay un perfil real, editarlo; si está vacío, crearlo con datos propios. No crear perfiles adicionales. Si se informa 409 desde la consulta, revisar la base sin borrar registros automáticamente.
 5. Guardar, recargar, comprobar los datos, modificar un campo y volver a guardar. Confirmar tras otra recarga. Copiar el UUID para uso posterior, sin cambiar la fuente pública.
 6. Cerrar sesión y recargar /admin: debe solicitar ingreso; verificar las cuatro vistas públicas. La misión se cierra con la confirmación manual antes de 6.3.
+
+## Cierre funcional (19/12/2026)
+
+Gabriel confirmó npm run verify: 355/355 pruebas, 33 archivos, TypeScript y 13 scripts correctos, build 738 ms y auditoría de producción sin hallazgos. Confirmó acceso administrativo, guardado y edición del perfil con el mismo identificador, persistencia tras recarga, solicitud de credenciales tras logout y portfolio público sin cambios. No constituye autorización de despliegue público; se mantienen los pendientes de seguridad.
