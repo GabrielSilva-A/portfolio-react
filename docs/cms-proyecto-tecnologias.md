@@ -19,4 +19,10 @@ Lectura vacía y ordenada, reemplazo, lista vacía, duplicados, UUID inválido, 
 
 ## Seguimiento
 
-6.5.1 definida; 6.5.2 contrato OpenAPI pendiente. Límite y política de última escritura sujetos a revisión.
+6.5.1–6.5.7 cerradas funcionalmente el 19/12/2026. Contrato GET/PUT, límite de 100, reemplazo transaccional y última escritura confirmada implementados. Interfaz y estilos aprobados por Gabriel.
+
+## Evidencia de cierre
+
+- npm run verify: 36 archivos, 439 pruebas aprobadas, TypeScript y sintaxis de 13 scripts correctos; build Vite de 45 módulos en 265 ms; auditoría de producción sin vulnerabilidades. Resultado local aportado por Gabriel tras los cambios visuales (4ac6325).
+- Validación manual: creación del proyecto temporal, acceso al editor, catálogo, guardado y recuperación, cambio y persistencia del orden, desvinculación individual y total, conservación del catálogo, eliminación del proyecto temporal y portfolio público sin cambios (11 verificaciones confirmadas).
+- Concurrencia y rollback sobre PostgreSQL real quedan para las pruebas integrales de 6.11; las pruebas automatizadas de este módulo usan dependencias simuladas. No se autoriza despliegue ni activación de la fuente dinámica.
