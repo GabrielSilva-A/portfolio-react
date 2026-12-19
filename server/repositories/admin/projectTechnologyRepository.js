@@ -10,19 +10,15 @@ function createRepository(poolProvider) {
       'SELECT pt.* FROM public.proyecto_tecnologia pt JOIN public.proyectos p ON p.id = pt.proyecto_id WHERE p.perfil_id = $1 AND p.id = $2 ORDER BY pt.orden, pt.tecnologia_id',
       [profileId, projectId])).rows;
   }
-  async function replaceTechnologies(profileId, projectId, technologyIds) {
+  async function replaceTechnologiesInTransaction(client, profileId, projectId, technologyIds) {
     check(profileId, projectId);
     if (!Array.isArray(technologyIds)) throw new Error('Invalid technology list');
     check(...technologyIds);
     const ids = technologyIds.map(id => id.toLowerCase());
     if (new Set(ids).size !== ids.length) throw new Error('Duplicate technology');
-    const client = await poolProvider().connect();
-    let discard = false;
-    try {
-      await client.query('BEGIN');
+
       const project = await client.query('SELECT id FROM public.proyectos WHERE perfil_id = $1 AND id = $2 FOR UPDATE', [profileId, projectId]);
       if (!project.rows.length) {
-        await client.query('COMMIT');
         return null;
       }
       await client.query('DELETE FROM public.proyecto_tecnologia WHERE proyecto_id = $1', [projectId]);
@@ -31,6 +27,14 @@ function createRepository(poolProvider) {
         const result = await client.query('INSERT INTO public.proyecto_tecnologia (proyecto_id, tecnologia_id, orden) VALUES ($1, $2, $3) RETURNING *', [projectId, ids[i], i]);
         rows.push(result.rows[0]);
       }
+      return rows;
+  }
+  async function replaceTechnologies(profileId, projectId, technologyIds) {
+    const client = await poolProvider().connect();
+    let discard = false;
+    try {
+      await client.query('BEGIN');
+      const rows = await replaceTechnologiesInTransaction(client, profileId, projectId, technologyIds);
       await client.query('COMMIT');
       return rows;
     } catch (error) {
@@ -40,6 +44,6 @@ function createRepository(poolProvider) {
       client.release(discard);
     }
   }
-  return { listTechnologies, replaceTechnologies };
+  return { listTechnologies, replaceTechnologies, replaceTechnologiesInTransaction };
 }
 module.exports = { createRepository };
