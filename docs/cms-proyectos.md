@@ -18,4 +18,8 @@ Se reutilizan public.proyectos, projectRepository.js y el esquema project de sch
 
 ## Seguimiento
 
-6.4.1 definida; 6.4.2 contrato OpenAPI pendiente. Decisiones de interfaz y política de eliminación sujetas a revisión antes de habilitar escrituras.
+Misión 6.4 cerrada funcionalmente el 19/12/2026. Contrato, servicio transaccional, rutas, interfaz y pruebas implementados (9424d9b).
+
+- npm run verify local: 35 archivos, 415 pruebas aprobadas, TypeScript y sintaxis correctos, build 170 ms, auditoría de producción sin vulnerabilidades reportadas.
+- Gabriel confirmó las diez verificaciones manuales: CRUD, persistencia, slug estable y duplicado, fechas, publicación, estado/destacado/orden, eliminación y portfolio público sin cambios.
+- Pendientes: concurrencia real e integración transversal en 6.11; asociaciones en 6.5, multimedia y activación pública en sus fases. No implica autorización de despliegue.
