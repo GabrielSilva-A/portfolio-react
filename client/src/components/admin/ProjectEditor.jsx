@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ProjectTechnologyEditor from './ProjectTechnologyEditor';
 import { projectRequest } from '../../services/adminProjectApi';
 
 const fields = [
@@ -23,6 +24,7 @@ function payloadFrom(draft) {
     ['titulo','slug','estado'].includes(key) ? value.trim() : value.trim() || null]));
 }
 export default function ProjectEditor({ onSessionExpired, onSavingChange }) {
+  const [associationProject,setAssociationProject] = useState(null);
   const [rows,setRows] = useState([]);
   const [draft,setDraft] = useState(empty);
   const [id,setId] = useState(null);
@@ -66,6 +68,7 @@ export default function ProjectEditor({ onSessionExpired, onSavingChange }) {
     const {name,value,type,checked} = event.target;
     setDraft(previous=>({...previous,[name]:type==='checkbox'?checked:value}));
   };
+  if (associationProject) return <ProjectTechnologyEditor key={associationProject.id} project={associationProject} onSessionExpired={onSessionExpired} onSavingChange={onSavingChange} onClose={()=>setAssociationProject(null)}/>;
   return <section className="cms-card">
     <div className="cms-actions"><button type="button" disabled={loading||saving} onClick={reload}>Recargar datos</button></div>
     {loading && <p role="status">Cargando proyectos…</p>}
@@ -87,6 +90,7 @@ export default function ProjectEditor({ onSessionExpired, onSavingChange }) {
     {ready&&!rows.length&&<p>No hay proyectos.</p>}
     <ul>{rows.map(row=><li key={row.id}><strong>{row.titulo}</strong> — {row.estado} — {row.publicado?'Publicado':'Borrador'}{row.destacado?' — Destacado':''}
       <div className="cms-actions"><button type="button" disabled={disabled} onClick={()=>{setId(row.id);setDraft(draftFrom(row));setSuccess('');}}>Editar</button>
+      <button type="button" disabled={disabled} onClick={()=>setAssociationProject(row)}>Tecnologías</button>
       <button type="button" disabled={disabled} onClick={()=>{if(window.confirm('¿Eliminar '+row.titulo+'? Se eliminarán sus asociaciones, no las tecnologías.')) mutate('DELETE',row.id);}}>Eliminar</button></div>
     </li>)}</ul>
   </section>;
