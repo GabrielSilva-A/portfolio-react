@@ -33,7 +33,7 @@ El cierre funcional de fase 5 no autoriza despliegue público. Mantener pendient
 | Misión | Módulo | Estado |
 |---|---|---|
 | 6.1 | Arquitectura administrativa | Definida |
-| 6.2 | Perfil personal y estructura base del panel | Implementada; validación real pendiente ([evidencia](cms-perfil.md)) |
+| 6.2 | Perfil personal y estructura base del panel | Cerrada funcionalmente; validación real confirmada ([evidencia](cms-perfil.md)) |
 | 6.3 | Categorías y tecnologías | Pendiente |
 | 6.4 | Proyectos | Pendiente |
 | 6.5 | Asociación de tecnologías | Pendiente |
