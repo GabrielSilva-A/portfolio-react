@@ -10,12 +10,16 @@ function createRepository(poolProvider) {
       'SELECT pt.* FROM public.proyecto_tecnologia pt JOIN public.proyectos p ON p.id = pt.proyecto_id WHERE p.perfil_id = $1 AND p.id = $2 ORDER BY pt.orden, pt.tecnologia_id',
       [profileId, projectId])).rows;
   }
-  async function replaceTechnologiesInTransaction(client, profileId, projectId, technologyIds) {
+  function validatedIds(profileId, projectId, technologyIds) {
     check(profileId, projectId);
     if (!Array.isArray(technologyIds)) throw new Error('Invalid technology list');
     check(...technologyIds);
     const ids = technologyIds.map(id => id.toLowerCase());
     if (new Set(ids).size !== ids.length) throw new Error('Duplicate technology');
+    return ids;
+  }
+  async function replaceTechnologiesInTransaction(client, profileId, projectId, technologyIds) {
+    const ids = validatedIds(profileId, projectId, technologyIds);
 
       const project = await client.query('SELECT id FROM public.proyectos WHERE perfil_id = $1 AND id = $2 FOR UPDATE', [profileId, projectId]);
       if (!project.rows.length) {
@@ -30,6 +34,7 @@ function createRepository(poolProvider) {
       return rows;
   }
   async function replaceTechnologies(profileId, projectId, technologyIds) {
+    validatedIds(profileId, projectId, technologyIds);
     const client = await poolProvider().connect();
     let discard = false;
     try {
