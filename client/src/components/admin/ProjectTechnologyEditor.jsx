@@ -62,16 +62,16 @@ export default function ProjectTechnologyEditor({ project, onSessionExpired, onS
     {success&&<p role="status" className="cms-success">{success}</p>}
     <div className="cms-actions"><button type="button" disabled={loading||saving} onClick={reload}>Recargar datos</button>
       <button type="button" disabled={saving} onClick={()=>{if(!dirty||window.confirm('¿Descartar cambios sin guardar?'))onClose();}}>Volver a proyectos</button></div>
-    <fieldset disabled={disabled}><legend>Catálogo</legend>
+    <fieldset className="cms-technology-catalog" disabled={disabled}><legend>Catálogo</legend>
       {ready&&!catalog.length&&<p>No hay tecnologías disponibles.</p>}
-      {catalog.map(item=><div key={item.id}><label><input type="checkbox" checked={ids.includes(item.id)}
-        disabled={ids.length>=100&&!ids.includes(item.id)} onChange={event=>setIds(previous=>event.target.checked?[...previous,item.id]:previous.filter(id=>id!==item.id))}/> {item.nombre}</label></div>)}
+      <div className="cms-technology-options">{catalog.map(item=><div key={item.id}><label><input type="checkbox" checked={ids.includes(item.id)}
+        disabled={ids.length>=100&&!ids.includes(item.id)} onChange={event=>setIds(previous=>event.target.checked?[...previous,item.id]:previous.filter(id=>id!==item.id))}/> {item.nombre}</label></div>)}</div>
     </fieldset>
     <h3>Orden de presentación ({ids.length}/100)</h3>
-    <ol>{ids.map((id,index)=><li key={id}>{catalog.find(item=>item.id===id)?.nombre??id}
+    <ol className="cms-technology-order">{ids.map((id,index)=><li key={id}>{catalog.find(item=>item.id===id)?.nombre??id}
       <div className="cms-actions"><button type="button" disabled={disabled||index===0} onClick={()=>move(index,-1)}>Subir</button>
       <button type="button" disabled={disabled||index===ids.length-1} onClick={()=>move(index,1)}>Bajar</button>
-      <button type="button" disabled={disabled} onClick={()=>setIds(previous=>previous.filter(value=>value!==id))}>Quitar</button></div></li>)}</ol>
+      <button type="button" className="cms-danger" disabled={disabled} onClick={()=>setIds(previous=>previous.filter(value=>value!==id))}>Quitar</button></div></li>)}</ol>
     <button type="button" className="btn btn-primary" disabled={disabled||!dirty} onClick={save}>{saving?'Guardando…':'Guardar asociaciones'}</button>
   </section>;
 }
