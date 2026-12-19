@@ -3,8 +3,7 @@ import CatalogEditor from './CatalogEditor';
 import ProjectEditor from './ProjectEditor';
 import ProfileEditor from './ProfileEditor';
 
-const upcoming = ['Asociación de tecnologías',
-  'Habilidades', 'Experiencia laboral', 'Educación', 'Redes sociales', 'Publicación y visibilidad'];
+const upcoming = ['Habilidades', 'Experiencia laboral', 'Educación', 'Redes sociales', 'Publicación y visibilidad'];
 
 export default function CmsPanel({ onSessionExpired, onSavingChange, onLogout, busy }) {
   const [module, setModule] = useState('profile');
@@ -14,7 +13,7 @@ export default function CmsPanel({ onSessionExpired, onSavingChange, onLogout, b
       <ul>
         <li className={module === 'profile' ? 'cms-current' : ''}><button disabled={busy} aria-current={module === 'profile' ? 'page' : undefined} onClick={() => setModule('profile')}>Perfil personal</button></li>
         <li className={module === 'catalog' ? 'cms-current' : ''}><button disabled={busy} aria-current={module === 'catalog' ? 'page' : undefined} onClick={() => setModule('catalog')}>Categorías y tecnologías</button></li>
-        <li className={module === 'projects' ? 'cms-current' : ''}><button disabled={busy} aria-current={module === 'projects' ? 'page' : undefined} onClick={() => setModule('projects')}>Proyectos</button></li>
+        <li className={module === 'projects' ? 'cms-current' : ''}><button disabled={busy} aria-current={module === 'projects' ? 'page' : undefined} onClick={() => setModule('projects')}>Proyectos<small className="cms-module-note">Incluye asociaciones de tecnologías</small></button></li>
         {upcoming.map(name => <li key={name} className="cms-pending">{name}<small>Pendiente</small></li>)}
       </ul>
       <button className="cms-logout" onClick={onLogout} disabled={busy}>Cerrar sesión</button>
