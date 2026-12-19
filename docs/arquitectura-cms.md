@@ -34,8 +34,8 @@ El cierre funcional de fase 5 no autoriza despliegue público. Mantener pendient
 |---|---|---|
 | 6.1 | Arquitectura administrativa | Definida |
 | 6.2 | Perfil personal y estructura base del panel | Cerrada funcionalmente; validación real confirmada ([evidencia](cms-perfil.md)) |
-| 6.3 | Categorías y tecnologías | Pendiente |
-| 6.4 | Proyectos | Pendiente |
+| 6.3 | Categorías y tecnologías | Cerrada funcionalmente: 389 pruebas, build y validación manual confirmados el 19/12/2026 |
+| 6.4 | Proyectos | En curso: [reglas de negocio](cms-proyectos.md) |
 | 6.5 | Asociación de tecnologías | Pendiente |
 | 6.6 | Habilidades | Pendiente |
 | 6.7 | Experiencia laboral | Pendiente |
