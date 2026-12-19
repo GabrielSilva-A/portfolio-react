@@ -29,7 +29,7 @@ const schemas = {
  experience: [{organizacion:required(150),puesto:required(150),descripcion:optionalText,...dates,...visibility},['organizacion','puesto','fecha_inicio']],
  education: [{institucion:required(150),titulo:required(150),descripcion:optionalText,...dates,estado:choice('En curso','Finalizado','Interrumpido'),...visibility},['institucion','titulo','fecha_inicio','estado']],
  socialLink: [{plataforma:required(100),url,icono:nullable(str(150)),...visibility},['plataforma','url']],
- projectTechnology: [{technologyIds:v=>Array.isArray(v)&&v.every(uuid)&&new Set(v.map(x=>x.toLowerCase())).size===v.length},['technologyIds']]
+ projectTechnology: [{technologyIds:v=>Array.isArray(v)&&v.length<=100&&v.every(uuid)&&new Set(v.map(x=>x.toLowerCase())).size===v.length},['technologyIds']]
 };
 function validate(entity,data,{partial=false}={}) {
  if(!Object.hasOwn(schemas,entity)) throw new Error('Unknown validation schema');
