@@ -4,6 +4,7 @@ const { submitContact } = require('../controllers/contactController');
 
 const { validateContact, validateBody, validateUuidParam } = require('../middlewares/validate');
 
+const { createAdminProjectTechnologyController } = require('../controllers/adminProjectTechnologyController');
 const { createAdminProjectController } = require('../controllers/adminProjectController');
 const { createAdminCatalogController } = require('../controllers/adminCatalogController');
 const { createAdminProfileController } = require('../controllers/adminProfileController');
@@ -11,7 +12,7 @@ const { createAuthController } = require('../controllers/authController');
 const { createCsrfGuard } = require('../middleware/sessionSecurity');
 const { createRequireAdmin } = require('../middleware/requireAdmin');
 const { createAuthRateLimit } = require('../middleware/authRateLimit');
-function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService } = {}) {
+function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService } = {}) {
 const router = express.Router();
 const auth = createAuthController({ env, service });
 const csrf = createCsrfGuard(env);
@@ -19,6 +20,7 @@ const requireAdmin = createRequireAdmin({ service });
 const profile = createAdminProfileController({ profileService });
 const catalog = createAdminCatalogController({ catalogService });
 const projects = createAdminProjectController({ projectService });
+const projectTechnologies = createAdminProjectTechnologyController({ projectTechnologyService });
 router.post('/auth/login', csrf, createAuthRateLimit(rateLimitOptions), auth.login);
 router.get('/auth/me', auth.me);
 router.post('/auth/logout', csrf, auth.logout);
@@ -46,6 +48,9 @@ router.delete('/admin/projects/:id', csrf, validateUuidParam('id'), (req, res, n
   }
   next();
 }, projects.remove);
+
+router.get('/admin/projects/:id/technologies', validateUuidParam('id'), projectTechnologies.list);
+router.put('/admin/projects/:id/technologies', csrf, validateUuidParam('id'), validateBody('projectTechnology'), projectTechnologies.replace);
 
 router.get('/portfolio', getPortfolio);
 router.post('/contact', validateContact, submitContact);
