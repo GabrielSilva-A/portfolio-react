@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const spec=require('../../postman/specs/openapi.json');
 function check(schema,value){
- const supported=['$ref','type','const','properties','required','items','additionalProperties','format','minLength','maxLength','pattern','minimum','maximum'];
+ const supported=['$ref','type','const','properties','required','items','additionalProperties','format','minLength','maxLength','pattern','minimum','maximum','enum','minProperties'];
  for(const key of Object.keys(schema)) assert.ok(supported.includes(key),'Unsupported keyword: '+key);
  if(schema.$ref){
   const prefix='#/components/schemas/';
@@ -18,7 +18,9 @@ function check(schema,value){
  }
  if(schema.type==='null') assert.equal(value,null);
  if(Object.hasOwn(schema,'const')) assert.equal(value,schema.const);
- if(schema.type==='string') {
+ if(schema.enum) assert.ok(schema.enum.includes(value),'Unexpected enum value');
+ if(schema.type==='boolean') assert.equal(typeof value,'boolean');
+ else if(schema.type==='string') {
   assert.equal(typeof value,'string');
   if(schema.minLength!==undefined) assert.ok([...value].length>=schema.minLength);
   if(schema.maxLength!==undefined) assert.ok([...value].length<=schema.maxLength);
@@ -37,6 +39,7 @@ function check(schema,value){
   for(const item of value) check(schema.items,item);
  }else if(schema.type==='object'){
   assert.ok(value!==null && typeof value==='object' && !Array.isArray(value));
+  if(schema.minProperties!==undefined) assert.ok(Object.keys(value).length>=schema.minProperties);
   for(const key of schema.required??[]) assert.ok(Object.hasOwn(value,key),'Missing property: '+key);
   for(const [key,item] of Object.entries(value)){
    if(Object.hasOwn(schema.properties??{},key)) check(schema.properties[key],item);
