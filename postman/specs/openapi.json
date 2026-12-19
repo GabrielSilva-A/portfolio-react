@@ -1973,7 +1973,18 @@
             }
           }
         ],
-        "description": "Requiere Content-Type application/json y cabeceras CSRF, sin cuerpo obligatorio."
+        "description": "Requiere cabeceras CSRF y un cuerpo JSON vacío ({}).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
       }
     },
     "/api/admin/technologies": {
@@ -2727,7 +2738,18 @@
             }
           }
         ],
-        "description": "Requiere Content-Type application/json y cabeceras CSRF, sin cuerpo obligatorio."
+        "description": "Requiere cabeceras CSRF y un cuerpo JSON vacío ({}).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
       }
     }
   },
