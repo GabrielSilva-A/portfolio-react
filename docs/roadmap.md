@@ -7,7 +7,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | 3 Persistencia | 5–8 | Esquema y pruebas completos; cierre operativo pendiente |
 | 4 Backend | 6–9 | Completa: 4.1–4.10 |
 | 5 Seguridad | 4–6 | Cerrada funcionalmente; pendientes de producción |
-| 6 Administración | 8–12 | En curso (6.3 cerrada) |
+| 6 Administración | 8–12 | En curso (6.4 cerrada) |
 | 7 Multimedia | 3–5 | Pendiente |
 | 8 Portfolio público | 6–10 | Pendiente |
 | 9 Calidad | 5–8 | Pendiente |
@@ -69,7 +69,7 @@ Salida: publicar un proyecto sin modificar código ni desplegar. RF-11 a RF-18 y
 - [x] 6.1 Arquitectura administrativa definida.
 - [x] 6.2 Perfil personal implementado y validado con el entorno real ([evidencia](cms-perfil.md)).
 - [x] 6.3 Catálogo: 389 pruebas aprobadas, build, auditoría sin vulnerabilidades y validación manual confirmada por Gabriel el 19/12/2026 (da7ebed).
-- [ ] 6.4 Proyectos: [reglas de negocio definidas](cms-proyectos.md).
+- [x] 6.4 Proyectos: 415 pruebas aprobadas, build, auditoría y 10 verificaciones manuales confirmadas el 19/12/2026 ([evidencia](cms-proyectos.md), 9424d9b).
 - [ ] 6.5–6.11 Módulos restantes y publicación; consultar [seguimiento](arquitectura-cms.md).
 ## 7. Multimedia
 Evaluar almacenamiento de objetos, carga y galerías, certificados, CV, límites de tipo/tamaño, permisos y eliminación consistente.
