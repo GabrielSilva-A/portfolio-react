@@ -34,7 +34,7 @@ for (const [resource, input, fields] of [
       let result = request(app)[method](base + suffix);
       if (authenticated) result = result.set('Cookie', cookie);
       if (method !== 'get') result = result.set('Origin', origin).set('X-Portfolio-CSRF', '1').type('json');
-      return result;
+      return method === 'delete' ? result.send({}) : result;
     }
     function contract(method, status, res) {
       expect(res.status).toBe(status);
