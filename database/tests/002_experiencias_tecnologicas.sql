@@ -52,12 +52,12 @@ BEGIN
     BEGIN
         DELETE FROM public.proyecto_tecnologia WHERE proyecto_id=proyecto;
         RAISE EXCEPTION 'Desvinculación indebida';
-    EXCEPTION WHEN foreign_key_violation THEN NULL;
+    EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL;
     END;
     BEGIN
         DELETE FROM public.proyectos WHERE id=proyecto;
         RAISE EXCEPTION 'Borrado indebido de proyecto';
-    EXCEPTION WHEN foreign_key_violation THEN NULL;
+    EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL;
     END;
     DELETE FROM public.experiencias_tecnologicas WHERE proyecto_id=proyecto;
     DELETE FROM public.proyecto_tecnologia WHERE proyecto_id=proyecto;
