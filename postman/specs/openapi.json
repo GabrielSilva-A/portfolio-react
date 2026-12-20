@@ -3848,7 +3848,7 @@
             }
           },
           "409": {
-            "description": "Perfil ambiguo, tecnología inexistente o conflicto de concurrencia",
+            "description": "Perfil ambiguo, tecnología inexistente, asociación protegida por experiencia tecnológica o conflicto de concurrencia",
             "headers": {
               "Cache-Control": {
                 "schema": {
