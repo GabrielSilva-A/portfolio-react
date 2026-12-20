@@ -8,7 +8,7 @@ async function main() {
  const [owner,a,b]=[new Client(config),new Client(config),new Client(config)];
  const connected=[]; const p=randomUUID(),e=randomUUID();
  let fixture=false, pending;
- const insert=(c,slot)=>{const id=randomUUID();return c.query("INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo) VALUES($1,$2,'TEST','Otro',$3,'image/jpeg',1,$4)",[id,e,e+'/'+id+'.jpg',slot]);};
+ const insert=(c,slot)=>{const id=randomUUID();return c.query("INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo,hash_sha256) VALUES($1,$2,'TEST','Otro',$3,'image/jpeg',1,$4,repeat('a',64))",[id,e,e+'/'+id+'.jpg',slot]);};
  try {
   for(const c of [owner,a,b]) {
    await c.connect(); connected.push(c);
