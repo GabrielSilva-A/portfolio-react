@@ -32,5 +32,5 @@ BEGIN
   RAISE EXCEPTION 'Tipo invalido aceptado';
  EXCEPTION WHEN check_violation THEN NULL; END;
  RAISE NOTICE 'OK: compatibilidad, periodos, precision, visibilidad y tipo';
-END $;
+END $$;
 ROLLBACK;
