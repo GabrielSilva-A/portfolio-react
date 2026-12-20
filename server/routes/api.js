@@ -4,6 +4,7 @@ const { submitContact } = require('../controllers/contactController');
 
 const { validateContact, validateBody, validateUuidParam } = require('../middlewares/validate');
 
+const { createAdminTechnologyExperienceController } = require('../controllers/adminTechnologyExperienceController');
 const { createAdminProjectTechnologyController } = require('../controllers/adminProjectTechnologyController');
 const { createAdminProjectController } = require('../controllers/adminProjectController');
 const { createAdminCatalogController } = require('../controllers/adminCatalogController');
@@ -12,7 +13,7 @@ const { createAuthController } = require('../controllers/authController');
 const { createCsrfGuard } = require('../middleware/sessionSecurity');
 const { createRequireAdmin } = require('../middleware/requireAdmin');
 const { createAuthRateLimit } = require('../middleware/authRateLimit');
-function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService } = {}) {
+function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService, technologyExperienceService } = {}) {
 const router = express.Router();
 const auth = createAuthController({ env, service });
 const csrf = createCsrfGuard(env);
@@ -21,6 +22,7 @@ const profile = createAdminProfileController({ profileService });
 const catalog = createAdminCatalogController({ catalogService });
 const projects = createAdminProjectController({ projectService });
 const projectTechnologies = createAdminProjectTechnologyController({ projectTechnologyService });
+const technologyExperience = createAdminTechnologyExperienceController({ technologyExperienceService });
 router.post('/auth/login', csrf, createAuthRateLimit(rateLimitOptions), auth.login);
 router.get('/auth/me', auth.me);
 router.post('/auth/logout', csrf, auth.logout);
@@ -51,6 +53,16 @@ router.delete('/admin/projects/:id', csrf, validateUuidParam('id'), (req, res, n
 
 router.get('/admin/projects/:id/technologies', validateUuidParam('id'), projectTechnologies.list);
 router.put('/admin/projects/:id/technologies', csrf, validateUuidParam('id'), validateBody('projectTechnology'), projectTechnologies.replace);
+
+const experiencePath = '/admin/projects/:id/technologies/:technologyId/experience';
+router.get(experiencePath, validateUuidParam('id'), validateUuidParam('technologyId'), technologyExperience.get);
+router.put(experiencePath, csrf, validateUuidParam('id'), validateUuidParam('technologyId'), validateBody('technologyExperience'), technologyExperience.replace);
+router.delete(experiencePath, csrf, validateUuidParam('id'), validateUuidParam('technologyId'), (req,res,next) => {
+  if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object' || Object.keys(req.body).length !== 0) {
+    return next(Object.assign(new Error('VALIDATION_FAILED'), {code:'VALIDATION_FAILED'}));
+  }
+  next();
+}, technologyExperience.remove);
 
 router.get('/portfolio', getPortfolio);
 router.post('/contact', validateContact, submitContact);
