@@ -140,3 +140,37 @@
 .cms-technology-order .cms-actions { margin: .4rem 0 0; }
 .cms-layout button.cms-danger:not(.btn-primary) { color: #fda4af; }
 .cms-sidebar .cms-module-note { display: block; font-size: .72rem; color: var(--muted-text); margin-top: .25rem; font-weight: 400; }
+
+/* Technology experience editor */
+.cms-experience-fields {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+.cms-experience-fields legend { padding: 0 .4rem; font-weight: 600; }
+.cms-experience-field { display: grid; gap: .45rem; min-width: 0; }
+.cms-experience-field-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  font-weight: 600;
+}
+.cms-experience-field-heading small {
+  color: var(--muted-text);
+  font-size: .8rem;
+  font-weight: 400;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cms-experience-field textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.cms-card .cms-experience-visibility { margin: 0; cursor: pointer; }
+.cms-card .cms-experience-visibility input[type="checkbox"] {
+  width: 1.3rem;
+  height: 1.3rem;
+  cursor: pointer;
+}
+.cms-experience-fields > p { margin: 0; color: var(--muted-text); line-height: 1.5; }
