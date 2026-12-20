@@ -25,10 +25,10 @@ function createRepository(poolProvider) {
       if (!project.rows.length) {
         return null;
       }
-      await client.query('DELETE FROM public.proyecto_tecnologia WHERE proyecto_id = $1', [projectId]);
+      await client.query('DELETE FROM public.proyecto_tecnologia WHERE proyecto_id = $1 AND NOT (tecnologia_id = ANY($2::uuid[]))', [projectId, ids]);
       const rows = [];
       for (let i = 0; i < ids.length; i++) {
-        const result = await client.query('INSERT INTO public.proyecto_tecnologia (proyecto_id, tecnologia_id, orden) VALUES ($1, $2, $3) RETURNING *', [projectId, ids[i], i]);
+        const result = await client.query('INSERT INTO public.proyecto_tecnologia (proyecto_id, tecnologia_id, orden) VALUES ($1, $2, $3) ON CONFLICT (proyecto_id, tecnologia_id) DO UPDATE SET orden = EXCLUDED.orden RETURNING *', [projectId, ids[i], i]);
         rows.push(result.rows[0]);
       }
       return rows;
