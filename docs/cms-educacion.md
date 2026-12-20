@@ -49,3 +49,7 @@ educacion_documentos: id UUID PK, educacion_id UUID FK RESTRICT, nombre, tipo, r
 - No emitir SQL definitivo hasta verificar esquema, políticas, cuotas y mecanismo de respaldo/recuperación de Storage. Probar migración y compatibilidad en base aislada antes de solicitar autorización remota.
 
 La ampliación afecta también al contrato y editor de experiencia profesional (6.7), sus pruebas y el contrato público. Mantener compatibilidad con los campos period y los datos estáticos hasta la transición autorizada. No se ha ejecutado migración.
+
+## 6.8.2b — Inspección y límites aprobados
+Inspección remota de solo lectura: educacion tiene 0 registros y experiencias 1; ambas tienen RLS habilitado, SELECT para portfolio_app condicionado a visible y CRUD para portfolio_admin. Restricciones temporales actuales: educacion_check y experiencias_check. Storage tiene 0 buckets. Preservar el registro existente y las políticas generales.
+Usuario aprueba máximo 10 imágenes por formación, 5 MB por imagen (5.000.000 bytes como convención propuesta), JPEG/PNG/WebP. Bucket privado portfolio-documentos propuesto; documentos ocultos inicialmente. Sin contratación adicional. Cuota efectiva de la organización y documentación vigente de Storage pendientes de verificación antes de crear el bucket. No se ejecutaron migraciones ni cambios remotos de base de datos.
