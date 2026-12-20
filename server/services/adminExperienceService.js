@@ -24,7 +24,7 @@ function dto(row) {
     [key, dateFields.includes(key) ? dateOnly(row[key]) : row[key]]));
 }
 function validated(data, partial = false, canonical = true) {
-  const details = validate('experience', data, { partial, canonical });
+  const details = validate('experience', data, { partial, canonical, deferPeriod: partial });
   if (details.length) throw Object.assign(failure('VALIDATION_FAILED'), { details });
   return data;
 }
@@ -87,7 +87,7 @@ function createAdminExperienceService({ poolProvider = getAdminPool } = {}) {
       const next={...merged,...patch};
       if(!Object.hasOwn(current,'precision_inicio')&&!Object.hasOwn(data,'precision_inicio')&&!Object.hasOwn(data,'precision_finalizacion'))validated({...merged,...data},false,false);
       validated(next,false,false);
-      return dto(existing(await repo.updateExperience(profileId,id,patch)));
+      return dto(existing(await repo.updateExperience(profileId,id,patch,{mergedValidated:true})));
     }, true);
   }
   async function deleteExperience(id) {
