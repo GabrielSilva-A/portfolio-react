@@ -180,3 +180,11 @@ Despliegue: no exigir columnas nuevas en respuestas de la API desplegada antes d
 ### 6.8.4e — Validación de compatibilidad
 
 Regresión local confirmada en a0250f8: 768/768 pruebas, 51 archivos, 22 scripts, typecheck correcto, build 219 ms, auditoría de producción sin vulnerabilidades y árbol limpio. Se mantuvo validación cronológica ordinaria y se difirió únicamente la validación del PATCH hasta fusionar bajo bloqueo. Integración HTTP real local confirmada en f157db2: precisión anual/mensual, fechas legacy, visibilidad independiente, rechazo de períodos incompatibles, concurrencia, timeout y limpieza de fixtures. La lectura pública comprobada corresponde al comportamiento anterior; la exclusión por visible_trayectoria se implementará en la etapa de trayectoria pública. No se aplicaron migraciones remotas 007–009. Pendiente coordinación de despliegue y actualización del editor; no habilitar esta versión contra el esquema remoto anterior. La regresión integral se ejecutó antes de ampliar el script de integración.
+
+
+### Cierre 6.8.5 — Backend de formación académica
+
+- Repositorio: 22/22 pruebas; servicio transaccional: 18/18; contrato HTTP: 26/26. CRUD administrativo protegido por sesión, CSRF y validación; PATCH valida el estado combinado bajo bloqueo y conserva fechas históricas no modificadas.
+- Integración local `node server/scripts/checkEducationHttp.js` (ae3a2d7): ejecución confirmada por el usuario en `portfolio_restore_test`, con roles portfolio_admin y portfolio_app, autenticación simulada y PostgreSQL real. Seguridad, persistencia, precisión, estado, visibilidad, concurrencia, timeout, FK RESTRICT de documentos y limpieza aprobados. El documento de prueba fue solo una fila SQL, sin objeto Storage.
+- Regresión final confirmada: 825/825 pruebas, 53 archivos, TypeScript correcto, 23 scripts, build 175 ms, auditoría de producción sin vulnerabilidades, árbol limpio antes de este cierre documental.
+- No se aplicaron migraciones 007–009 al remoto ni se modificó Storage. La lectura pública de trayectoria y el editor siguen pendientes; no se habilita publicación nueva. Siguiente: 6.8.6 backend de documentos.
