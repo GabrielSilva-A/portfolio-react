@@ -6,7 +6,7 @@ export async function experienceRequest(method = 'GET', id, data, signal) {
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw Object.assign(new Error('PROJECT_REQUEST_FAILED'), { status: response.status, details: body?.details });
+    throw Object.assign(new Error('EXPERIENCE_REQUEST_FAILED'), { status: response.status, details: body?.details });
   }
   return response.status === 204 ? null : response.json();
 }
