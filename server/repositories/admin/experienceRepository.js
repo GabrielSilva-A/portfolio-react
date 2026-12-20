@@ -2,8 +2,8 @@ const {validate, uuid} = require('../../validators/schemas');
 function checkId(id) {
   if (!uuid(id)) throw new Error('Invalid ID');
 }
-function entries(data, creating = false) {
-  if (validate('experience', data, {partial: !creating, canonical:false}).length) {
+function entries(data, creating = false, deferPeriod = false) {
+  if (validate('experience', data, {partial: !creating, canonical:false,deferPeriod}).length) {
     throw new Error('Invalid experience data');
   }
   return Object.entries(data);
@@ -26,9 +26,9 @@ function createRepository(poolProvider) {
     checkId(profileId); checkId(id);
     return one('SELECT * FROM public.experiencias WHERE perfil_id = $1 AND id = $2',[profileId,id]);
   }
-  async function updateExperience(profileId,id,data) {
+  async function updateExperience(profileId,id,data,{mergedValidated=false}={}) {
     checkId(profileId); checkId(id);
-    const pairs = entries(data);
+    const pairs = entries(data,false,mergedValidated);
     return one('UPDATE public.experiencias SET '+pairs.map(([k],i)=>k+' = $'+(i+3)).join(', ')+' WHERE perfil_id = $1 AND id = $2 RETURNING *',[profileId,id,...pairs.map(([,v])=>v)]);
   }
   async function deleteExperience(profileId,id) {
