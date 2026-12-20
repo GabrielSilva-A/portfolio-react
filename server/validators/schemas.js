@@ -29,6 +29,7 @@ const schemas = {
  experience: [{organizacion:required(150),puesto:required(150),descripcion:optionalText,...dates,...visibility},['organizacion','puesto','fecha_inicio']],
  education: [{institucion:required(150),titulo:required(150),descripcion:optionalText,...dates,estado:choice('En curso','Finalizado','Interrumpido'),...visibility},['institucion','titulo','fecha_inicio','estado']],
  socialLink: [{plataforma:required(100),url,icono:nullable(str(150)),...visibility},['plataforma','url']],
+ technologyExperience: [{necesidad:optionalText,aprendizaje:optionalText,aplicacion:optionalText,resultado:optionalText,visible:bool},['necesidad','aprendizaje','aplicacion','resultado','visible']],
  projectTechnology: [{technologyIds:v=>Array.isArray(v)&&v.length<=100&&v.every(uuid)&&new Set(v.map(x=>x.toLowerCase())).size===v.length},['technologyIds']]
 };
 function validate(entity,data,{partial=false}={}) {
@@ -45,6 +46,7 @@ function validate(entity,data,{partial=false}={}) {
  if(!partial) for(const key of requiredFields) if(!Object.hasOwn(data,key)) errors.push({field:key,message:'Campo obligatorio.'});
  if(!errors.length) {
    if(data.fecha_finalizacion && ((Object.hasOwn(data,'fecha_inicio') && (!data.fecha_inicio || data.fecha_finalizacion<data.fecha_inicio)) || (!partial && !data.fecha_inicio))) errors.push({field:'fecha_finalizacion',message:'Fecha incompatible con el inicio.'});
+   if(entity==='technologyExperience' && data.visible===true) for(const key of ['necesidad','aprendizaje','aplicacion']) if(!data[key]?.trim()) errors.push({field:key,message:'Obligatorio para publicar.'});
    if(entity==='project' && data.publicado===true && (!partial || Object.hasOwn(data,'descripcion_corta')) && !data.descripcion_corta?.trim()) errors.push({field:'descripcion_corta',message:'Obligatoria para publicar.'});
  }
  return errors;
