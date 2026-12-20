@@ -67,7 +67,7 @@ function createAdminExperienceService({ poolProvider = getAdminPool } = {}) {
   }
   async function createExperience(data) {
     validated(data);
-    return transaction(async (repo, profileId) => dto(existing(await repo.createExperience(profileId,{visible:false,orden:0,...data,precision_inicio:data.precision_inicio??'mes',precision_finalizacion:data.fecha_finalizacion==null?null:(data.precision_finalizacion??'mes'),visible_trayectoria:data.visible_trayectoria??true}))), true);
+    return transaction(async (repo, profileId) => dto(existing(await repo.createExperience(profileId,{visible:false,orden:0,...data,fecha_finalizacion:data.fecha_finalizacion??null,precision_inicio:data.precision_inicio??'mes',precision_finalizacion:data.fecha_finalizacion==null?null:(data.precision_finalizacion??'mes'),visible_trayectoria:data.visible_trayectoria??true}))), true);
   }
   async function updateExperience(id,data) {
     validatedId(id); validated(data,true);
