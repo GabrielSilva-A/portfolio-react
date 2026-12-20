@@ -4,8 +4,8 @@ DO $$
 DECLARE
     perfil uuid := gen_random_uuid();
     categoria uuid := gen_random_uuid();
-    publicado uuid := gen_random_uuid();
-    borrador uuid := gen_random_uuid();
+    v_proyecto_publicado uuid := gen_random_uuid();
+    v_proyecto_borrador uuid := gen_random_uuid();
     t1 uuid := gen_random_uuid();
     t2 uuid := gen_random_uuid();
     t3 uuid := gen_random_uuid();
@@ -25,58 +25,58 @@ BEGIN
     INSERT INTO public.tecnologias(id,categoria_id,nombre)
         VALUES(t1,categoria,etiqueta||'-1'),(t2,categoria,etiqueta||'-2'),(t3,categoria,etiqueta||'-3');
     INSERT INTO public.proyectos(id,perfil_id,titulo,slug,descripcion_corta,publicado)
-        VALUES(publicado,perfil,etiqueta,etiqueta||'-1','TEST',true),
-              (borrador,perfil,etiqueta,etiqueta||'-2','TEST',false);
+        VALUES(v_proyecto_publicado,perfil,etiqueta,etiqueta||'-1','TEST',true),
+              (v_proyecto_borrador,perfil,etiqueta,etiqueta||'-2','TEST',false);
     INSERT INTO public.proyecto_tecnologia(proyecto_id,tecnologia_id)
-        VALUES(publicado,t1),(publicado,t2),(borrador,t1),(borrador,t2),(publicado,t3);
+        VALUES(v_proyecto_publicado,t1),(v_proyecto_publicado,t2),(v_proyecto_borrador,t1),(v_proyecto_borrador,t2),(v_proyecto_publicado,t3);
     INSERT INTO public.experiencias_tecnologicas(proyecto_id,tecnologia_id,necesidad,aprendizaje,aplicacion,visible)
-        VALUES(publicado,t1,'TEST','TEST','TEST',true),(publicado,t2,'TEST','TEST','TEST',false),
-              (borrador,t1,'TEST','TEST','TEST',true),(borrador,t2,'TEST','TEST','TEST',false);
-    IF (SELECT count(*) FROM public.experiencias_tecnologicas WHERE proyecto_id IN (publicado,borrador)) <> 4 THEN
+        VALUES(v_proyecto_publicado,t1,'TEST','TEST','TEST',true),(v_proyecto_publicado,t2,'TEST','TEST','TEST',false),
+              (v_proyecto_borrador,t1,'TEST','TEST','TEST',true),(v_proyecto_borrador,t2,'TEST','TEST','TEST',false);
+    IF (SELECT count(*) FROM public.experiencias_tecnologicas WHERE proyecto_id IN (v_proyecto_publicado,v_proyecto_borrador)) <> 4 THEN
         RAISE EXCEPTION 'Admin no ve los cuatro escenarios';
     END IF;
     SET LOCAL ROLE portfolio_app;
-    IF (SELECT count(*) FROM public.experiencias_tecnologicas WHERE proyecto_id IN (publicado,borrador)) <> 1
-       OR NOT EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id=publicado AND tecnologia_id=t1) THEN
+    IF (SELECT count(*) FROM public.experiencias_tecnologicas WHERE proyecto_id IN (v_proyecto_publicado,v_proyecto_borrador)) <> 1
+       OR NOT EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id=v_proyecto_publicado AND tecnologia_id=t1) THEN
         RAISE EXCEPTION 'Visibilidad publica incorrecta';
     END IF;
     BEGIN
-        INSERT INTO public.experiencias_tecnologicas(proyecto_id,tecnologia_id) VALUES(publicado,t3);
+        INSERT INTO public.experiencias_tecnologicas(proyecto_id,tecnologia_id) VALUES(v_proyecto_publicado,t3);
         RAISE EXCEPTION 'INSERT publico permitido';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
     BEGIN
-        UPDATE public.experiencias_tecnologicas SET resultado='NO' WHERE proyecto_id=publicado AND tecnologia_id=t1;
+        UPDATE public.experiencias_tecnologicas SET resultado='NO' WHERE proyecto_id=v_proyecto_publicado AND tecnologia_id=t1;
         RAISE EXCEPTION 'UPDATE publico permitido';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
     BEGIN
-        DELETE FROM public.experiencias_tecnologicas WHERE proyecto_id=publicado AND tecnologia_id=t1;
+        DELETE FROM public.experiencias_tecnologicas WHERE proyecto_id=v_proyecto_publicado AND tecnologia_id=t1;
         RAISE EXCEPTION 'DELETE publico permitido';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
     SET LOCAL ROLE portfolio_admin;
-    UPDATE public.proyectos SET publicado=false WHERE id=publicado;
+    UPDATE public.proyectos SET publicado=false WHERE id=v_proyecto_publicado;
     SET LOCAL ROLE portfolio_app;
-    IF EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id IN (publicado,borrador)) THEN
+    IF EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id IN (v_proyecto_publicado,v_proyecto_borrador)) THEN
         RAISE EXCEPTION 'Despublicacion no oculta experiencias';
     END IF;
     SET LOCAL ROLE portfolio_admin;
-    UPDATE public.proyectos SET publicado=true WHERE id=publicado;
+    UPDATE public.proyectos SET publicado=true WHERE id=v_proyecto_publicado;
     SET LOCAL ROLE portfolio_app;
-    IF (SELECT count(*) FROM public.experiencias_tecnologicas WHERE proyecto_id IN (publicado,borrador)) <> 1 THEN
+    IF (SELECT count(*) FROM public.experiencias_tecnologicas WHERE proyecto_id IN (v_proyecto_publicado,v_proyecto_borrador)) <> 1 THEN
         RAISE EXCEPTION 'Republicacion incorrecta';
     END IF;
     SET LOCAL ROLE portfolio_admin;
-    UPDATE public.experiencias_tecnologicas SET visible=false WHERE proyecto_id=publicado AND tecnologia_id=t1;
+    UPDATE public.experiencias_tecnologicas SET visible=false WHERE proyecto_id=v_proyecto_publicado AND tecnologia_id=t1;
     IF NOT FOUND THEN RAISE EXCEPTION 'UPDATE admin fallido'; END IF;
     SET LOCAL ROLE portfolio_app;
-    IF EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id IN (publicado,borrador)) THEN
+    IF EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id IN (v_proyecto_publicado,v_proyecto_borrador)) THEN
         RAISE EXCEPTION 'Experiencia oculta sigue visible';
     END IF;
     SET LOCAL ROLE portfolio_admin;
-    DELETE FROM public.experiencias_tecnologicas WHERE proyecto_id IN (publicado,borrador);
-    IF EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id IN (publicado,borrador)) THEN
+    DELETE FROM public.experiencias_tecnologicas WHERE proyecto_id IN (v_proyecto_publicado,v_proyecto_borrador);
+    IF EXISTS (SELECT 1 FROM public.experiencias_tecnologicas WHERE proyecto_id IN (v_proyecto_publicado,v_proyecto_borrador)) THEN
         RAISE EXCEPTION 'DELETE admin fallido';
     END IF;
     RESET ROLE;
