@@ -6,7 +6,7 @@ El reclutador entra a un proyecto, selecciona una tecnología y consulta por qu�
 
 ## 6.6.1–6.6.2a — Diseño revisado
 
-Reutilizar public.proyecto_tecnologia, cuya PK compuesta (proyecto_id, tecnologia_id) identifica exactamente el contexto de aplicación. No crear habilidad_proyecto ni nuevas claves redundantes. Propuesta física: agregar necesidad, aprendizaje, aplicacion y resultado (TEXT nullable, máximo 20000 caracteres cada uno); evidencia_visible BOOLEAN NOT NULL DEFAULT false. Permitir borradores parciales; para hacer visible una evidencia exigir necesidad, aprendizaje y aplicacion no blancos. Resultado opcional. Conservar orden y timestamps existentes. La evidencia pública requiere proyecto publicado y evidencia_visible; no exponer texto de borradores ni siquiera en respuestas de proyectos publicados. Revisar permisos de columna y política de lectura existente: el rol portfolio_app tiene SELECT sobre asociaciones de proyectos publicados; si se almacenan textos en la misma tabla, una consulta directa podría leer borradores. Resolver antes de migrar mediante separación física de evidencia con PK/FK compuesta o permisos de columna y acceso seguro a evidencia publicada. Preferir tabla dependiente si es necesario para conservar RLS por fila y evitar privilegios adicionales.
+Reutilizar public.proyecto_tecnologia, cuya PK compuesta (proyecto_id, tecnologia_id) identifica exactamente el contexto de aplicación. No crear habilidad_proyecto ni nuevas claves redundantes. Diseño físico definitivo: tabla dependiente public.experiencias_tecnologicas, descrita en 6.6.2c.
 
 La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas escrituras administrativas. El contrato público actual y Home.jsx dependen de level; retirar la presentación antigua en una transición explícita, sin inventar niveles ni convertirlos en relatos. Mantener PORTFOLIO_SOURCE=static y datos existentes intactos hasta aprobación de cambios públicos.
 
@@ -21,8 +21,8 @@ La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas esc
 ## Plan
 
 1. 6.6.1–6.6.2a: concepto y diseño revisados (documentados).
-2. 6.6.2b: actualización diferencial de asociaciones y pruebas de regresión.
-3. 6.6.2c: resolver aislamiento de borradores, diseño físico definitivo, respaldo, migración y pruebas SQL aisladas.
+2. 6.6.2b: actualización diferencial implementada; 440/440 pruebas locales aprobadas, integración PostgreSQL pendiente.
+3. 6.6.2c: diseño físico definitivo documentado; respaldo, migración y pruebas SQL aisladas pendientes.
 4. 6.6.3: contrato OpenAPI administrativo y público.
 5. 6.6.4: repositorios, servicios, controladores y rutas.
 6. 6.6.5: editor administrativo y vista pública compatible con fuente estática.
@@ -30,3 +30,14 @@ La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas esc
 8. 6.6.7: validación funcional y cierre.
 
 Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y habilidad_proyecto. No se ejecutó SQL ni se modificó código funcional. Referencia de regresión: 439 pruebas aprobadas en 6.5. Respaldo/restauración real pendiente antes de migrar.
+
+## 6.6.2c — Diseño físico definitivo (19/12/2026)
+
+- public.experiencias_tecnologicas: proyecto_id y tecnologia_id UUID NOT NULL, PK compuesta y FK compuesta a proyecto_tecnologia con ON DELETE RESTRICT ON UPDATE RESTRICT. Sin ID adicional ni perfil redundante. Una experiencia por asociación.
+- necesidad, aprendizaje, aplicacion, resultado TEXT nullable, máximo 20000 caracteres cada uno; visible BOOLEAN NOT NULL DEFAULT false; created_at y updated_at timestamptz NOT NULL DEFAULT now(), trigger de actualización según esquema existente. Borradores parciales permitidos; publicar exige necesidad, aprendizaje y aplicacion no blancos. Resultado opcional.
+- RLS habilitada; revocar permisos de PUBLIC, anon, authenticated y service_role. portfolio_admin CRUD con política USING/WITH CHECK; portfolio_app SELECT con política visible AND EXISTS proyecto publicado. Sin funciones SECURITY DEFINER ni acceso directo desde navegador. Mantener política de asociación existente: tecnologías visibles aunque no tengan experiencia pública.
+- RESTRICT protege cualquier experiencia existente, incluso borrador vacío. Desvincular tecnología o borrar proyecto con experiencia devuelve 409 y revierte la operación completa. Eliminar explícitamente la experiencia con confirmación permite luego desvincular o borrar. No borrar tecnología del catálogo al eliminar experiencia.
+- Publicar proyecto no publica automáticamente experiencias. Despublicarlo oculta todas; volver a publicarlo restaura visibilidad de las experiencias marcadas visibles. No copiar relatos entre proyectos automáticamente.
+- Validar pertenencia al perfil único en servidor, usar bloqueo y transacción compatibles con operaciones de proyectos/asociaciones. No cambiar contrato actual de asociaciones.
+- Antes de aplicar migración: comprobar entorno de desarrollo, respaldo recuperable y permisos. Pruebas aisladas: PK/FK, límites, publicación incompleta, RLS con roles reales, ausencia de permisos directos, reordenamiento, conflicto al eliminar asociación/proyecto, rollback y limpieza. Actualizar verificadores de permisos y fixtures; mantener modo estático.
+- Evidencia local 6.6.2b: 36 archivos, 440 pruebas, typecheck, 13 scripts, build 229 ms, cero vulnerabilidades de producción. Commits 6f30826, 323eaeb, ce241e2. No se ha ejecutado el script real de conservación ni aplicado migración. El diseño no altera la tabla legado habilidades.
