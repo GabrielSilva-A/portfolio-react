@@ -4,7 +4,9 @@ ALTER TABLE public.educacion
     ADD COLUMN precision_inicio varchar(4) NOT NULL DEFAULT 'mes',
     ADD COLUMN precision_finalizacion varchar(4),
     ADD COLUMN visible_trayectoria boolean NOT NULL DEFAULT true;
+ALTER TABLE public.educacion DISABLE TRIGGER actualizar_fecha;
 UPDATE public.educacion SET precision_finalizacion = 'mes' WHERE fecha_finalizacion IS NOT NULL;
+ALTER TABLE public.educacion ENABLE TRIGGER actualizar_fecha;
 ALTER TABLE public.educacion DROP CONSTRAINT educacion_check;
 ALTER TABLE public.educacion
     ADD CONSTRAINT educacion_precision_inicio_check CHECK (precision_inicio IN ('anio','mes')),
@@ -23,7 +25,9 @@ ALTER TABLE public.experiencias
     ADD COLUMN precision_inicio varchar(4) NOT NULL DEFAULT 'mes',
     ADD COLUMN precision_finalizacion varchar(4),
     ADD COLUMN visible_trayectoria boolean NOT NULL DEFAULT true;
+ALTER TABLE public.experiencias DISABLE TRIGGER actualizar_fecha;
 UPDATE public.experiencias SET precision_finalizacion = 'mes' WHERE fecha_finalizacion IS NOT NULL;
+ALTER TABLE public.experiencias ENABLE TRIGGER actualizar_fecha;
 ALTER TABLE public.experiencias DROP CONSTRAINT experiencias_check;
 ALTER TABLE public.experiencias
     ADD CONSTRAINT experiencias_precision_inicio_check CHECK (precision_inicio IN ('anio','mes')),
