@@ -71,7 +71,8 @@ Salida: publicar un proyecto sin modificar código ni desplegar. RF-11 a RF-18 y
 - [x] 6.3 Catálogo: 389 pruebas aprobadas, build, auditoría sin vulnerabilidades y validación manual confirmada por Gabriel el 19/12/2026 (da7ebed).
 - [x] 6.4 Proyectos: 415 pruebas aprobadas, build, auditoría y 10 verificaciones manuales confirmadas el 19/12/2026 ([evidencia](cms-proyectos.md), 9424d9b).
 - [x] 6.5 Asociaciones: 439 pruebas aprobadas, 11 verificaciones manuales, estilos aprobados, build y auditoría de producción correctos el 19/12/2026 ([evidencia](cms-proyecto-tecnologias.md)).
-- [ ] 6.6–6.11 Módulos restantes y publicación; consultar [seguimiento](arquitectura-cms.md).
+- [ ] 6.6 Experiencias de aprendizaje y aplicación tecnológica; [diseño revisado](cms-habilidades.md).
+- [ ] 6.7–6.11 Módulos restantes y publicación; consultar [seguimiento](arquitectura-cms.md).
 ## 7. Multimedia
 Evaluar almacenamiento de objetos, carga y galerías, certificados, CV, límites de tipo/tamaño, permisos y eliminación consistente.
 Salida: archivos accesibles según permisos y referencias válidas.
