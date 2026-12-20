@@ -15,6 +15,7 @@ async function main() {
   const admin=new Pool({...config,options:'-c role=portfolio_admin'});
   const publicPool=new Pool({...config,options:'-c role=portfolio_app'});
   const tag='http-'+randomUUID();
+  console.log('TRACE: fixture',tag);
   let profile, ready=false;
   try {
     for(const [pool,role] of [[admin,'portfolio_admin'],[publicPool,'portfolio_app']]){
@@ -53,6 +54,7 @@ async function main() {
     console.log('OK: autenticacion, CSRF y validacion');
     const created=verify('post',201,await req('post').send(input));
     const id=created.id;
+    console.log('TRACE: experiencia creada',id);
     assert.equal(created.visible,false);assert.equal(created.orden,0);
     assert.equal(created.fecha_inicio,input.fecha_inicio);assert.equal(created.fecha_finalizacion,null);
     assert.deepEqual(await read(id),created);
@@ -62,12 +64,22 @@ async function main() {
     verify('patch',422,await req('patch',id).send({fecha_inicio:'2026-01-01'}));
     assert.deepEqual(await read(id),published);
     console.log('OK: persistencia, visibilidad y validacion de fechas combinadas');
+    console.log('TRACE: antes de quitar fecha final');
     verify('patch',200,await req('patch',id).send({fecha_finalizacion:null}));
+    console.log('TRACE: fecha final quitada');
+    console.log('TRACE: antes de lectura publica');
     assert.equal((await publicRows())[0].period,'2025 - Actualidad');
+    console.log('TRACE: lectura publica correcta');
+    console.log('TRACE: antes de ocultar');
     verify('patch',200,await req('patch',id).send({visible:false}));
+    console.log('TRACE: experiencia oculta');
     assert.deepEqual(await publicRows(),[]);
+    console.log('TRACE: antes de republicar');
     verify('patch',200,await req('patch',id).send({visible:true}));
+    console.log('TRACE: experiencia republicada');
+    console.log('TRACE: antes de solicitudes concurrentes');
     const race=await Promise.all([req('patch',id).send({puesto:'Backend'}),req('patch',id).send({descripcion:'Concurrente'})]);
+    console.log('TRACE: solicitudes concurrentes respondieron');
     for(const res of race)verify('patch',200,res);
     const final=await read(id);
     assert.equal(final.puesto,'Backend');assert.equal(final.descripcion,'Concurrente');
