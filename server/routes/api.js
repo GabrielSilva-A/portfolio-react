@@ -71,7 +71,7 @@ router.delete(experiencePath, csrf, validateUuidParam('id'), validateUuidParam('
 
 router.get('/admin/experiences', experiences.list);
 router.post('/admin/experiences', csrf, validateBody('experience'), experiences.create);
-router.patch('/admin/experiences/:id', csrf, validateUuidParam('id'), validateBody('experience', { partial: true }), experiences.update);
+router.patch('/admin/experiences/:id', csrf, validateUuidParam('id'), validateBody('experience', { partial: true, deferPeriod: true }), experiences.update);
 router.delete('/admin/experiences/:id', csrf, validateUuidParam('id'), (req, res, next) => {
   if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object' || Object.keys(req.body).length !== 0) {
     return next(Object.assign(new Error('VALIDATION_FAILED'), { code: 'VALIDATION_FAILED' }));
