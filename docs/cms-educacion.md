@@ -107,3 +107,27 @@ Propuesta inicial: proxy de lectura por UUID, bucket privado, carga bajo demanda
 ### 6.8.3e — Decision aprobada y contrato previo
 
 Usuario aprueba Proxy Express. GET /api/portfolio/documents/{id}, UUID canonico, sin autenticacion del visitante. Solo habilitado cuando la fuente efectiva del portfolio es postgres; con static responder 404 sin consultar DB ni Storage. Resolver perfil publico configurado y consultar documento por UUID y perfil con estado DISPONIBLE, documento visible, educacion visible y visible_trayectoria. No aceptar ruta, bucket ni perfil desde el navegador. Revalidar autorizacion antes de entregar bytes; no garantiza revocacion de respuestas en vuelo. GET 200 binario image/jpeg, image/png o image/webp, Content-Length real, Cache-Control: no-store, X-Content-Type-Options: nosniff. Sin redireccion, URL firmada ni ruta interna. 404 uniforme para UUID invalido, inexistente, oculto o fuente deshabilitada; 503 para saturacion o dependencia temporalmente indisponible; 500 para fallo inesperado o integridad inconsistente. Errores JSON con esquema Error existente y no-store. No admitir transformaciones, rangos parciales ni parametros de ruta de Storage. HEAD debe respetar la misma autorizacion. Propuesta inicial de limites por instancia: dos lecturas activas sin cola, 5 MB maximo por objeto, timeout de lectura 10 segundos; revisar con pruebas de carga. Verificar longitud, MIME y SHA-256 antes de enviar bytes; limitar lectura incremental, no confiar solo en Content-Length. No exponer errores del proveedor. Contrato a incorporar a OpenAPI en 6.8.4 antes de registrar ruta; adaptar verificador de ejemplos para respuestas binarias. No activar endpoint ni crear bucket en esta definicion.
+
+
+### 6.8.3f — Diseño de RLS de Storage (pendiente de aplicación)
+
+Inspección remota de solo lectura: cero buckets, cero objetos, cero políticas en storage, RLS activo en storage.objects y disponible storage.allow_any_operation(text[]). Referencia: https://supabase.com/docs/guides/storage/security/access-control. Changelog revisado: no se utilizarán URLs firmadas.
+
+Política propuesta (plantilla, no ejecutar hasta crear y verificar la identidad técnica y sustituir el marcador UUID):
+
+```sql
+CREATE POLICY portfolio_document_reader
+ON storage.objects FOR SELECT TO authenticated
+USING (
+  bucket_id = 'portfolio-documentos'
+  AND (SELECT auth.uid()) = '<UUID_LECTOR_VERIFICADO>'::uuid
+  AND storage.allow_any_operation(ARRAY[
+    'object.get_authenticated_info',
+    'object.get_authenticated'
+  ])
+);
+```
+
+Bucket privado, límite 5000000 bytes, MIME image/jpeg, image/png, image/webp. Crear mediante API/dashboard Storage, no insertar objetos mediante SQL. No conceder INSERT, UPDATE, DELETE ni políticas generales. La identidad lectora no es el administrador CMS. La política no verifica publicación: Express verifica perfil, estado y visibilidad; un token técnico comprometido puede leer rutas conocidas del bucket incluso ocultas. No exponer credenciales. Revisar políticas permisivas adicionales antes de habilitar.
+
+Pruebas reales pendientes con objeto ficticio: lectura técnica autorizada; denegar lectura anónima, otro usuario y administrador CMS; denegar listado, escritura, borrado, firma de URL y acceso a otro bucket; comprobar URL pública inaccesible. No confundir listado vacío con acceso concedido. Limpiar fixture por vía administrativa. Mantener STORAGE_ENABLED=NO y PORTFOLIO_SOURCE=static hasta autorización. Descarga explícita en interfaz pública aplazada. No se ha aplicado DDL ni creado identidad/bucket. El proveedor actual reautentica por contraseña al vencer el token; evaluar límites de Auth y renovación antes de producción.
