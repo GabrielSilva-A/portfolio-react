@@ -3,7 +3,7 @@ const { getPool, closePool } = require('../config/database');
 
 const tables = ['perfiles', 'categorias_tecnologias', 'tecnologias',
   'proyectos', 'habilidades', 'experiencias', 'educacion',
-  'redes_sociales', 'proyecto_tecnologia'];
+  'redes_sociales', 'proyecto_tecnologia', 'experiencias_tecnologicas'];
 
 async function main() {
   const client = await getPool().connect();
@@ -28,7 +28,11 @@ async function main() {
       'INSERT INTO public.proyectos DEFAULT VALUES',
       'UPDATE public.proyectos SET titulo = titulo WHERE false',
       'DELETE FROM public.proyectos WHERE false',
-      'TRUNCATE public.proyectos'
+      'TRUNCATE public.proyectos',
+      'INSERT INTO public.experiencias_tecnologicas DEFAULT VALUES',
+      'UPDATE public.experiencias_tecnologicas SET visible = visible WHERE false',
+      'DELETE FROM public.experiencias_tecnologicas WHERE false',
+      'TRUNCATE public.experiencias_tecnologicas'
     ]) {
       await client.query('SAVEPOINT permission_test');
       try {
@@ -37,7 +41,7 @@ async function main() {
         await client.query('ROLLBACK TO SAVEPOINT permission_test');
         await client.query('RELEASE SAVEPOINT permission_test');
       }
-      console.log('OK: bloqueado', sql.split(' ')[0]);
+      console.log('OK: bloqueado', sql);
     }
     console.log('OK: permisos efectivos de portfolio_app');
   } finally {
