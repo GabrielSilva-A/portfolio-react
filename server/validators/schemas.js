@@ -26,7 +26,7 @@ const schemas = {
  technology: [{categoria_id:uuid,nombre:required(100),descripcion:optionalText,icono:nullable(str(150)),sitio_web:optionalUrl},['categoria_id','nombre']],
  project: [{titulo:required(150),slug:v=>required(160)(v)&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v),descripcion_corta:nullable(str(300)),descripcion_completa:optionalText,problema_resuelto:optionalText,solucion_implementada:optionalText,rol_desempenado:optionalText,github_url:optionalUrl,demo_url:optionalUrl,imagen_portada_url:optionalUrl,fecha_inicio:nullable(date),fecha_finalizacion:nullable(date),estado:choice('Planificado','En desarrollo','Finalizado'),publicado:bool,destacado:bool,orden:order},['titulo','slug']],
  skill: [{tecnologia_id:uuid,nivel:choice('Básico','Intermedio','Avanzado','Experto'),descripcion:optionalText,...visibility},['tecnologia_id','nivel']],
- experience: [{organizacion:required(150),puesto:required(150),descripcion:optionalText,...dates,...visibility},['organizacion','puesto','fecha_inicio']],
+ experience: [{organizacion:required(150),puesto:required(150),descripcion:optionalText,...dates,precision_inicio:choice('anio','mes'),precision_finalizacion:nullable(choice('anio','mes')),visible_trayectoria:bool,...visibility},['organizacion','puesto','fecha_inicio']],
  education: [{institucion:required(150),titulo:required(150),descripcion:optionalText,...dates,tipo:choice('Carrera universitaria','Carrera terciaria','Curso','Certificación','Capacitación','Otro'),estado:choice('En curso','Finalizado','Interrumpido'),precision_inicio:choice('anio','mes'),precision_finalizacion:nullable(choice('anio','mes')),visible_trayectoria:bool,...visibility},['institucion','titulo','tipo','fecha_inicio','precision_inicio','estado']],
  socialLink: [{plataforma:required(100),url,icono:nullable(str(150)),...visibility},['plataforma','url']],
  technologyExperience: [{necesidad:optionalText,aprendizaje:optionalText,aplicacion:optionalText,resultado:optionalText,visible:bool},['necesidad','aprendizaje','aplicacion','resultado','visible']],
@@ -61,6 +61,20 @@ function educationPeriodErrors(data,{canonical=true}={}){
  }
  return errors;
 }
+function experiencePeriodErrors(data,{canonical=true}={}){
+ const errors=[];
+ for(const [field,precision] of [['fecha_inicio','precision_inicio'],['fecha_finalizacion','precision_finalizacion']]){
+  if(!Object.hasOwn(data,precision))continue;
+  if(!Object.hasOwn(data,field)){errors.push({field,message:'Fecha requerida con precisión.'});continue;}
+  const v=data[field],p=data[precision];
+  if((v===null)!==(p===null)|| (v!==null && canonical && (v.slice(8)!=='01'||(p==='anio'&&v.slice(5,7)!=='01'))))errors.push({field,message:'Fecha y precisión incompatibles.'});
+ }
+ if(!errors.length && data.fecha_inicio && data.fecha_finalizacion){
+  const explicit=Object.hasOwn(data,'precision_inicio')||Object.hasOwn(data,'precision_finalizacion');
+  if(explicit ? monthBounds(data.fecha_finalizacion,data.precision_finalizacion||'mes')[1]<=monthBounds(data.fecha_inicio,data.precision_inicio||'mes')[0] : data.fecha_finalizacion<data.fecha_inicio)errors.push({field:'fecha_finalizacion',message:'Período incompatible con el inicio.'});
+ }
+ return errors;
+}
 function validate(entity,data,{partial=false,canonical=true}={}) {
  if(!Object.hasOwn(schemas,entity)) throw new Error('Unknown validation schema');
  const [rules,requiredFields]=schemas[entity];
@@ -75,7 +89,8 @@ function validate(entity,data,{partial=false,canonical=true}={}) {
  if(!partial) for(const key of requiredFields) if(!Object.hasOwn(data,key)) errors.push({field:key,message:'Campo obligatorio.'});
  if(!errors.length) {
    if(entity==='education') errors.push(...educationPeriodErrors(data,{canonical}));
-   if(entity!=='education' && data.fecha_finalizacion && ((Object.hasOwn(data,'fecha_inicio') && (!data.fecha_inicio || data.fecha_finalizacion<data.fecha_inicio)) || (!partial && !data.fecha_inicio))) errors.push({field:'fecha_finalizacion',message:'Fecha incompatible con el inicio.'});
+   if(entity==='experience') errors.push(...experiencePeriodErrors(data,{canonical}));
+   if(entity!=='education' && entity!=='experience' && data.fecha_finalizacion && ((Object.hasOwn(data,'fecha_inicio') && (!data.fecha_inicio || data.fecha_finalizacion<data.fecha_inicio)) || (!partial && !data.fecha_inicio))) errors.push({field:'fecha_finalizacion',message:'Fecha incompatible con el inicio.'});
    if(entity==='technologyExperience' && data.visible===true) for(const key of ['necesidad','aprendizaje','aplicacion']) if(!data[key]?.trim()) errors.push({field:key,message:'Obligatorio para publicar.'});
    if(entity==='project' && data.publicado===true && (!partial || Object.hasOwn(data,'descripcion_corta')) && !data.descripcion_corta?.trim()) errors.push({field:'descripcion_corta',message:'Obligatoria para publicar.'});
  }
