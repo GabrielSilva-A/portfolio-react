@@ -13,7 +13,7 @@ La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas esc
 ## Reglas de operación
 
 - Una historia por asociación proyecto-tecnología. Perfil resuelto por servidor, sin aceptar perfil_id. Solo asociaciones existentes.
-- Actualización diferencial de asociaciones: conservar filas y evidencias cuando cambia orden o se agregan tecnologías; eliminar solo ausentes. Proteger asociaciones con evidencia no vacía de eliminación accidental mediante conflicto 409 y borrado explícito previo; definir también protección al borrar proyecto.
+- Actualización diferencial de asociaciones: conservar filas y evidencias cuando cambia orden o se agregan tecnologías; eliminar solo ausentes. Proteger asociaciones con cualquier evidencia existente, incluso borrador vacío de eliminación accidental mediante conflicto 409 y borrado explícito previo; definir también protección al borrar proyecto.
 - Editar evidencia independientemente del orden y del catálogo. Validar textos, visibilidad, UUID, autenticación, CSRF, no-store, transacciones y rollback. No inventar resultados.
 - UI administrativa desde editor de tecnologías del proyecto. Vista pública: tecnología seleccionable y detalle de evidencia disponible; sin evidencia, no mostrar relato ficticio. No exponer proyectos no publicados.
 - No cambiar la semántica del GET/PUT existente sin revisar contrato y pruebas.
@@ -22,14 +22,14 @@ La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas esc
 
 1. 6.6.1–6.6.2a: concepto y diseño revisados (documentados).
 2. 6.6.2b: actualización diferencial implementada; 440/440 pruebas locales aprobadas, integración PostgreSQL pendiente.
-3. 6.6.2c: diseño físico definitivo documentado; respaldo, migración y pruebas SQL aisladas pendientes.
+3. 6.6.2c: diseño físico definitivo documentado; respaldo, migración local y pruebas SQL aisladas aprobados; migración remota pendiente.
 4. 6.6.3: contrato OpenAPI administrativo y público.
 5. 6.6.4: repositorios, servicios, controladores y rutas.
 6. 6.6.5: editor administrativo y vista pública compatible con fuente estática.
 7. 6.6.6: pruebas automatizadas y seguridad.
 8. 6.6.7: validación funcional y cierre.
 
-Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y habilidad_proyecto. No se ejecutó SQL ni se modificó código funcional. Referencia de regresión: 439 pruebas aprobadas en 6.5. Respaldo/restauración real pendiente antes de migrar.
+Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y habilidad_proyecto. En la etapa de diseño no se ejecutó SQL ni se modificó código funcional. Referencia de regresión: 439 pruebas aprobadas en 6.5. Respaldo/restauración adaptada local validada posteriormente; ver evidencia al final.
 
 ## 6.6.2c — Diseño físico definitivo (19/12/2026)
 
@@ -41,3 +41,10 @@ Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y 
 - Validar pertenencia al perfil único en servidor, usar bloqueo y transacción compatibles con operaciones de proyectos/asociaciones. No cambiar contrato actual de asociaciones.
 - Antes de aplicar migración: comprobar entorno de desarrollo, respaldo recuperable y permisos. Pruebas aisladas: PK/FK, límites, publicación incompleta, RLS con roles reales, ausencia de permisos directos, reordenamiento, conflicto al eliminar asociación/proyecto, rollback y limpieza. Actualizar verificadores de permisos y fixtures; mantener modo estático.
 - Evidencia local 6.6.2b: 36 archivos, 440 pruebas, typecheck, 13 scripts, build 229 ms, cero vulnerabilidades de producción. Commits 6f30826, 323eaeb, ce241e2. No se ha ejecutado el script real de conservación ni aplicado migración. El diseño no altera la tabla legado habilidades.
+
+## Evidencia 6.6.2c — validación local
+
+- [Procedimiento de respaldo y restauración](../database/respaldo-restauracion.md): respaldo del esquema public, SHA-256, restauración adaptada PostgreSQL 18, ACL reconstruida, BitLocker activo.
+- Migración 006 local y pruebas SQL 002/003 aprobadas con ROLLBACK de fixtures. Correcciones de prueba: 741cbdc y 7415637.
+- Contrato 409 y traductor SQLSTATE 23503/23001; cuatro pruebas HTTP nuevas. Commit 630b1cf: 444/444 pruebas, 36 archivos, typecheck, 13 scripts, build 164 ms, cero vulnerabilidades de producción.
+- Pendiente: verificar vigencia del respaldo y conexiones, actualizar verificadores de permisos/fixtures según corresponda, aprobación explícita y migración remota. No se aplicó 006 en Supabase; PORTFOLIO_SOURCE permanece static. Pruebas de concurrencia e integración real del repositorio diferencial pendientes.
