@@ -8838,13 +8838,143 @@
             "minimum": 0,
             "maximum": 2147483647,
             "default": 0
+          },
+          "precision_inicio": {
+            "type": "string",
+            "enum": [
+              "anio",
+              "mes"
+            ]
+          },
+          "precision_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "anio",
+              "mes",
+              null
+            ]
+          },
+          "visible_trayectoria": {
+            "type": "boolean",
+            "default": true
           }
         },
         "required": [
           "organizacion",
           "puesto",
           "fecha_inicio"
-        ]
+        ],
+        "dependentRequired": {
+          "precision_inicio": [
+            "fecha_inicio"
+          ],
+          "precision_finalizacion": [
+            "fecha_finalizacion"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "precision_inicio"
+              ],
+              "properties": {
+                "precision_inicio": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_inicio": {
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_inicio"
+              ],
+              "properties": {
+                "precision_inicio": {
+                  "const": "mes"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_inicio": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "const": "mes"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ],
+        "description": "Las precisiones son opcionales para clientes anteriores. Si se declaran, requieren su fecha y representación canónica. Sin precisión explícita, conservar fecha y precisión si no cambia; asignar mes a fechas nuevas o modificadas, null al quitar fin. Validación del período fusionado en servidor."
       },
       "ExperiencePatch": {
         "type": "object",
@@ -8888,9 +9018,138 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
+          },
+          "precision_inicio": {
+            "type": "string",
+            "enum": [
+              "anio",
+              "mes"
+            ]
+          },
+          "precision_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "anio",
+              "mes",
+              null
+            ]
+          },
+          "visible_trayectoria": {
+            "type": "boolean"
           }
         },
-        "minProperties": 1
+        "minProperties": 1,
+        "dependentRequired": {
+          "precision_inicio": [
+            "fecha_inicio"
+          ],
+          "precision_finalizacion": [
+            "fecha_finalizacion"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "precision_inicio"
+              ],
+              "properties": {
+                "precision_inicio": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_inicio": {
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_inicio"
+              ],
+              "properties": {
+                "precision_inicio": {
+                  "const": "mes"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_inicio": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "const": "mes"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ],
+        "description": "Las precisiones son opcionales para clientes anteriores. Si se declaran, requieren su fecha y representación canónica. Sin precisión explícita, conservar fecha y precisión si no cambia; asignar mes a fechas nuevas o modificadas, null al quitar fin. Validación del período fusionado en servidor."
       },
       "AdminExperience": {
         "type": "object",
@@ -8946,6 +9205,27 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "precision_inicio": {
+            "type": "string",
+            "enum": [
+              "anio",
+              "mes"
+            ]
+          },
+          "precision_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "anio",
+              "mes",
+              null
+            ]
+          },
+          "visible_trayectoria": {
+            "type": "boolean"
           }
         },
         "required": [
