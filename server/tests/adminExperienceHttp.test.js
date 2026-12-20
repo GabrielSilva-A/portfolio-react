@@ -160,4 +160,15 @@ describe('Experience HTTP and transactions',()=>{
   contract('patch',422,await req('patch','/'+id).send({fecha_inicio:'2026-01-01',precision_inicio:'anio'}));
   expect(query.mock.calls.some(([sql])=>sql.startsWith('UPDATE'))).toBe(false);
  });
+
+ it('preserves overlapping annual interval when legacy editor resends both dates',async()=>{
+  Object.assign(current,{fecha_inicio:'2025-06-01',precision_inicio:'mes',fecha_finalizacion:'2025-01-01',precision_finalizacion:'anio',visible_trayectoria:true});
+  const res=await req('patch','/'+id).send({...input,fecha_inicio:current.fecha_inicio,fecha_finalizacion:current.fecha_finalizacion,descripcion:'Nueva'});
+  contract('patch',200,res);expect(res.body).toMatchObject({precision_inicio:'mes',precision_finalizacion:'anio',fecha_finalizacion:'2025-01-01'});committed();
+ });
+ it('rejects reversed exact dates when legacy client changes both',async()=>{
+  Object.assign(current,{precision_inicio:'mes',precision_finalizacion:null,visible_trayectoria:true});
+  contract('patch',422,await req('patch','/'+id).send({fecha_inicio:'2025-06-20',fecha_finalizacion:'2025-06-10'}));rolledBack();
+  expect(query.mock.calls.some(([sql])=>sql.startsWith('UPDATE'))).toBe(false);
+ });
 });
