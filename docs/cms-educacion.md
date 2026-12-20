@@ -30,3 +30,22 @@ About.jsx concatena education y experience sin orden cronológico global, usa í
 11. 6.8.11 documentación y cierre.
 
 No modificar Supabase, datos reales ni activar publicación durante esta definición. Baseline: 577 pruebas, 40 archivos, 18 scripts, build y auditoría de producción correctos. GitHub Actions desactivado.
+
+## 6.8.2a — Diseño lógico y decisiones temporales
+
+Decisiones del usuario: trayectoria única filtrable, precisión año o mes/año (sin día en el editor), control independiente de inclusión en trayectoria para educación y experiencia profesional.
+
+### Educación y experiencias
+- Conservar DATE y fechas existentes. Agregar precision_inicio y precision_finalizacion con valores anio/mes; final y precisión final nulos conjuntamente. Para registros nuevos, normalizar al primer día del año o mes según precisión; no mostrar el día. Para registros previos, conservar el día original y usar precisión mes como propuesta de compatibilidad, sin inferir que el dato histórico era exacto. La migración no debe perder fechas originales.
+- Validar intervalos: inicio mínimo del período y final máximo del período; rechazar solo si el final máximo precede al inicio mínimo. La restricción SQL existente de comparación directa debe revisarse antes de migrar; no basta con cambiar el formulario. Ordenar por inicio mínimo, orden, tipo e id; no atribuir una secuencia exacta dentro de períodos imprecisos.
+- Agregar visible_trayectoria boolean NOT NULL DEFAULT true a ambas entidades. La visibilidad efectiva de trayectoria es visible AND visible_trayectoria. No cambiar las políticas de lectura pública general por este indicador. Conservar el valor del indicador cuando se oculta el registro. Nuevas altas desde CMS ocultas por defecto.
+- Agregar tipo a educación; catálogo cerrado propuesto: Carrera universitaria, Carrera terciaria, Curso, Certificación, Capacitación, Otro. Otro como valor inicial de compatibilidad, sin reclasificar automáticamente registros históricos.
+- Estado educativo: En curso con final nulo; Finalizado e Interrumpido pueden tener final desconocido. Propuesta pendiente de confirmar; no inventar fechas de cierre.
+
+### Documentos (diseño preliminar)
+educacion_documentos: id UUID PK, educacion_id UUID FK RESTRICT, nombre, tipo, ruta_storage única e inmutable, mime_type, tamano_bytes, visible false, orden 0, created_at, updated_at. Propuesta de estados operativos pendiente de diseño de Storage (carga pendiente, disponible, eliminación pendiente, error recuperable); solo disponible y visible puede publicarse si educación visible. En trayectoria exigir además visible_trayectoria. No usar este indicador como autorización general de descarga si el documento se publica en otra sección. No exponer ruta interna ni credenciales en DTO público.
+- Límite propuesto de diez documentos por educación, 5 MB por archivo, imágenes JPEG/PNG/WebP. La cantidad requiere control concurrente en servicio/transacción; no un CHECK de fila. Validar bytes reales y dimensiones antes de publicación. Confirmar límites y proveedor antes de fijar restricciones definitivas.
+- FK RESTRICT evita borrar la formación mientras existan documentos; eliminación explícita y recuperación de fallos entre sistemas. RLS y privilegios separados para roles existentes, sin acceso directo del navegador.
+- No emitir SQL definitivo hasta verificar esquema, políticas, cuotas y mecanismo de respaldo/recuperación de Storage. Probar migración y compatibilidad en base aislada antes de solicitar autorización remota.
+
+La ampliación afecta también al contrato y editor de experiencia profesional (6.7), sus pruebas y el contrato público. Mantener compatibilidad con los campos period y los datos estáticos hasta la transición autorizada. No se ha ejecutado migración.
