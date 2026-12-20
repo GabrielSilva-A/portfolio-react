@@ -44,10 +44,10 @@ export default function TechnologyExperienceEditor({project,technology,onSession
   {success&&<p role="status" className="cms-success">{success}</p>}
   <div className="cms-actions"><button type="button" disabled={loading||saving} onClick={reload}>Recargar datos</button><button type="button" disabled={saving} onClick={()=>{if(!dirty||window.confirm('¿Descartar cambios sin guardar?'))onClose();}}>Volver a tecnologías</button></div>
   <form className="cms-form" onSubmit={event=>{event.preventDefault();mutate('PUT');}}>
-   <fieldset disabled={!ready||loading||saving}>
+   <fieldset className="cms-experience-fields" disabled={!ready||loading||saving}>
     <legend>Relato de aprendizaje y aplicación</legend>
-    {fields.map(([key,label])=><label key={key}>{label}<textarea rows={5} value={draft[key]??''} onChange={event=>setDraft(previous=>({...previous,[key]:event.target.value||null}))}/><small>{[...(draft[key]??'')].length}/20000</small></label>)}
-    <label><input type="checkbox" checked={draft.visible} onChange={event=>setDraft(previous=>({...previous,visible:event.target.checked}))}/> Visible en el portfolio cuando el proyecto esté publicado</label>
+    {fields.map(([key,label])=><label className="cms-experience-field" key={key}><span className="cms-experience-field-heading"><span>{label}</span><small>{[...(draft[key]??'')].length}/20000</small></span><textarea rows={5} value={draft[key]??''} onChange={event=>setDraft(previous=>({...previous,[key]:event.target.value||null}))}/></label>)}
+    <label className="cms-experience-visibility"><input type="checkbox" checked={draft.visible} onChange={event=>setDraft(previous=>({...previous,visible:event.target.checked}))}/> Visible en el portfolio cuando el proyecto esté publicado</label>
     <p>Para publicar, completá necesidad, aprendizaje y aplicación. Podés guardar un borrador incompleto.</p>
     <div className="cms-actions"><button className="btn btn-primary" type="submit" disabled={invalid||(exists&&!dirty)}>{saving?'Guardando…':'Guardar experiencia'}</button><button type="button" className="cms-danger" disabled={!exists} onClick={()=>mutate('DELETE')}>Eliminar experiencia</button></div>
    </fieldset>
