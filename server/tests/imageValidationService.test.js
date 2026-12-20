@@ -46,3 +46,34 @@ describe('Academic document images', () => {
     await expect(processDocumentImage(await image(5000,4001).png().toBuffer(),'image/png')).rejects.toMatchObject({code:'VALIDATION_FAILED'});
   });
 });
+
+describe('Image processor concurrency', () => {
+  it('rejects a third operation without queuing and releases slots after success and failure', async () => {
+    const pending = [];
+    const processor = service.createImageProcessor(() => new Promise((resolve,reject) => pending.push({resolve,reject})));
+    const first = processor();
+    const second = processor();
+    const failed = expect(second).rejects.toThrow('decoder failure');
+    await expect(processor()).rejects.toMatchObject({code:'IMAGE_PROCESSOR_BUSY'});
+    expect(pending).toHaveLength(2);
+    pending[0].resolve('first');
+    await expect(first).resolves.toBe('first');
+    const third = processor();
+    expect(pending).toHaveLength(3);
+    pending[1].reject(new Error('decoder failure'));
+    await failed;
+    const fourth = processor();
+    expect(pending).toHaveLength(4);
+    pending[2].resolve('third');
+    pending[3].resolve('fourth');
+    await expect(third).resolves.toBe('third');
+    await expect(fourth).resolves.toBe('fourth');
+  });
+  it('rejects animated WebP with two distinct frames', async () => {
+    const pixels = Buffer.from([255,0,0,255, 0,0,255,255]);
+    const input = await sharp(pixels,{raw:{width:1,height:2,channels:4,pageHeight:1}})
+      .webp({delay:[100,100],loop:0,lossless:true}).toBuffer();
+    expect((await sharp(input).metadata()).pages).toBe(2);
+    await expect(processDocumentImage(input,'image/webp')).rejects.toMatchObject({code:'VALIDATION_FAILED'});
+  });
+});
