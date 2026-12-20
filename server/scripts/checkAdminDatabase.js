@@ -9,9 +9,9 @@ async function main() {
     await client.query('BEGIN');
     const identity = await client.query('SELECT current_user AS role');
     assert.equal(identity.rows[0].role, 'portfolio_admin');
-    const tables = ['perfiles','categorias_tecnologias','tecnologias','proyectos','habilidades','experiencias','educacion','redes_sociales','proyecto_tecnologia'];
+    const tables = ['perfiles','categorias_tecnologias','tecnologias','proyectos','habilidades','experiencias','educacion','redes_sociales','proyecto_tecnologia', 'experiencias_tecnologicas'];
     for (const table of tables) {
-      const { rows: [r] } = await client.query("SELECT has_table_privilege(current_user,$1,'SELECT') AS s, has_table_privilege(current_user,$1,'INSERT') AS i, has_table_privilege(current_user,$1,'UPDATE') AS u, has_table_privilege(current_user,$1,'DELETE') AS d, has_table_privilege(current_user,$1,'TRUNCATE') AS t, row_security_active($1::regclass) AS rls", ['public.'+table]);
+      const { rows: [r] } = await client.query("SELECT has_table_privilege(current_user,$1,'SELECT') AS s, has_table_privilege(current_user,$1,'INSERT') AS i, has_table_privilege(current_user,$1,'UPDATE') AS u, has_table_privilege(current_user,$1,'DELETE') AS d, has_table_privilege(current_user,$1,'TRUNCATE,REFERENCES,TRIGGER') AS t, row_security_active($1::regclass) AS rls", ['public.'+table]);
       assert.ok(r.s && r.i && r.u && r.d && !r.t && r.rls);
       console.log('Permisos OK: '+table);
     }
