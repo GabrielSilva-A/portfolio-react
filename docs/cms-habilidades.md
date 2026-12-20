@@ -22,7 +22,7 @@ La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas esc
 
 1. 6.6.1–6.6.2a: concepto y diseño revisados (documentados).
 2. 6.6.2b: actualización diferencial implementada; 440/440 pruebas locales aprobadas, integración PostgreSQL pendiente.
-3. 6.6.2c: diseño físico definitivo documentado; respaldo, migración local y pruebas SQL aisladas aprobados; migración remota pendiente.
+3. 6.6.2c: diseño físico definitivo documentado; respaldo, migración local y remota, pruebas SQL aisladas y verificadores aprobados; cerrada.
 4. 6.6.3: contrato OpenAPI administrativo y público.
 5. 6.6.4: repositorios, servicios, controladores y rutas.
 6. 6.6.5: editor administrativo y vista pública compatible con fuente estática.
@@ -47,4 +47,11 @@ Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y 
 - [Procedimiento de respaldo y restauración](../database/respaldo-restauracion.md): respaldo del esquema public, SHA-256, restauración adaptada PostgreSQL 18, ACL reconstruida, BitLocker activo.
 - Migración 006 local y pruebas SQL 002/003 aprobadas con ROLLBACK de fixtures. Correcciones de prueba: 741cbdc y 7415637.
 - Contrato 409 y traductor SQLSTATE 23503/23001; cuatro pruebas HTTP nuevas. Commit 630b1cf: 444/444 pruebas, 36 archivos, typecheck, 13 scripts, build 164 ms, cero vulnerabilidades de producción.
-- Pendiente: verificar vigencia del respaldo y conexiones, actualizar verificadores de permisos/fixtures según corresponda, aprobación explícita y migración remota. No se aplicó 006 en Supabase; PORTFOLIO_SOURCE permanece static. Pruebas de concurrencia e integración real del repositorio diferencial pendientes.
+- Estado al finalizar la validación local: migración remota aún pendiente.
+
+## Cierre 6.6.2 — 20/12/2026
+- Respaldo pre006 de 44.654 bytes, 93 entradas TOC, SHA-256 verificado y SQL equivalente al respaldo restaurado previamente (excluidas claves restrict/unrestrict). No se restauró físicamente el nuevo archivo. BitLocker activo en D; copia externa y recuperación integral pendientes.
+- Migración 006 aplicada en Supabase con autorización; 10 tablas con RLS, nueva tabla vacía, siete restricciones, dos políticas y trigger verificados. Conteos previos conservados (7 filas). Roles públicos directos sin privilegios sobre la nueva tabla.
+- Verificadores actualizados en 8416c7e y eaf5f20. Terminal: conexión correcta, permisos 10/10 por rol, ocho escrituras bloqueadas, CRUD administrativo con rollback, 444/444 pruebas en 36 archivos (4,64 s), typecheck, 13 scripts, build 158 ms y cero vulnerabilidades de producción.
+- Asesor de seguridad: protección de contraseñas filtradas deshabilitada; no modificada. Pruebas funcionales SQL 002/003 realizadas localmente, no en remoto. Concurrencia e integración real diferencial pendientes; ampliar fixtures al implementar API. PORTFOLIO_SOURCE sigue static; sin activación pública ni nuevas dependencias.
+- Siguiente: 6.6.3, contrato OpenAPI administrativo y público.
