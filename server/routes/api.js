@@ -1,4 +1,6 @@
 const express = require('express');
+const {createController: createPublicDocumentController}=require('../controllers/publicDocumentController');
+const {createService: createPublicDocumentService}=require('../services/publicDocumentService');
 const { getPortfolio } = require('../controllers/portfolioController');
 const { submitContact } = require('../controllers/contactController');
 
@@ -14,7 +16,7 @@ const { createAuthController } = require('../controllers/authController');
 const { createCsrfGuard } = require('../middleware/sessionSecurity');
 const { createRequireAdmin } = require('../middleware/requireAdmin');
 const { createAuthRateLimit } = require('../middleware/authRateLimit');
-function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService, technologyExperienceService, experienceService } = {}) {
+function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService, technologyExperienceService, experienceService, documentService } = {}) {
 const router = express.Router();
 const auth = createAuthController({ env, service });
 const csrf = createCsrfGuard(env);
@@ -77,6 +79,7 @@ router.delete('/admin/experiences/:id', csrf, validateUuidParam('id'), (req, res
 }, experiences.remove);
 
 router.get('/portfolio', getPortfolio);
+router.get('/portfolio/documents/:id', createPublicDocumentController({documentService:documentService??createPublicDocumentService({env})}));
 router.post('/contact', validateContact, submitContact);
 
 return router;
