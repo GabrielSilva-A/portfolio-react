@@ -20,11 +20,11 @@ function dateOnly(value) {
   return value;
 }
 function dto(row) {
-  return Object.fromEntries(['id',...fields,'created_at','updated_at'].map(key =>
+  return Object.fromEntries(['id',...fields,'precision_inicio','precision_finalizacion','visible_trayectoria','created_at','updated_at'].filter(key=>Object.hasOwn(row,key)).map(key =>
     [key, dateFields.includes(key) ? dateOnly(row[key]) : row[key]]));
 }
-function validated(data, partial = false) {
-  const details = validate('experience', data, { partial });
+function validated(data, partial = false, canonical = true) {
+  const details = validate('experience', data, { partial, canonical });
   if (details.length) throw Object.assign(failure('VALIDATION_FAILED'), { details });
   return data;
 }
@@ -67,15 +67,21 @@ function createAdminExperienceService({ poolProvider = getAdminPool } = {}) {
   }
   async function createExperience(data) {
     validated(data);
-    return transaction(async (repo, profileId) => dto(existing(await repo.createExperience(profileId,{visible:false,orden:0,...data}))), true);
+    return transaction(async (repo, profileId) => dto(existing(await repo.createExperience(profileId,{visible:false,orden:0,...data,precision_inicio:data.precision_inicio??'mes',precision_finalizacion:data.fecha_finalizacion==null?null:(data.precision_finalizacion??'mes'),visible_trayectoria:data.visible_trayectoria??true}))), true);
   }
   async function updateExperience(id,data) {
     validatedId(id); validated(data,true);
     return transaction(async (repo, profileId) => {
       const current = dto(existing(await repo.getExperienceById(profileId,id)));
-      const merged = Object.fromEntries(fields.map(key => [key,current[key]]));
-      validated({...merged,...data});
-      return dto(existing(await repo.updateExperience(profileId,id,data)));
+      const patch={...data};
+      for(const [date,precision] of [['fecha_inicio','precision_inicio'],['fecha_finalizacion','precision_finalizacion']]){
+        if(Object.hasOwn(patch,date)&&!Object.hasOwn(patch,precision)&&patch[date]!==current[date])patch[precision]=patch[date]===null?null:'mes';
+      }
+      const merged=Object.fromEntries([...fields,'precision_inicio','precision_finalizacion','visible_trayectoria'].filter(key=>Object.hasOwn(current,key)).map(key=>[key,current[key]]));
+      const next={...merged,...patch};
+      if(!Object.hasOwn(current,'precision_inicio')&&!Object.hasOwn(data,'precision_inicio')&&!Object.hasOwn(data,'precision_finalizacion'))validated({...merged,...data},false,false);
+      validated(next,false,false);
+      return dto(existing(await repo.updateExperience(profileId,id,patch)));
     }, true);
   }
   async function deleteExperience(id) {
