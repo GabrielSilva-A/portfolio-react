@@ -41,3 +41,20 @@ describe('Tarjetas de proyectos', () => {
     }
   });
 });
+
+describe('Experiencias tecnológicas públicas',()=>{
+  const experience={technology:'React',necesidad:'Necesidad de prueba',aprendizaje:'Aprendizaje de prueba',aplicacion:'Aplicación de prueba',resultado:null};
+  const project={...projects[0],technologies:['React','Python'],technologyExperiences:[experience]};
+  it.each([Home,Projects])('solo habilita tecnologías con relato en %s',Page=>{
+    const html=renderPage(Page,[project]);
+    expect(html).toMatch(/<button[^>]*class="tech-experience-button"[^>]*aria-expanded="false"[^>]*>React/);
+    expect(html).toContain('<span>Python</span>');
+    expect(html).not.toContain('Necesidad de prueba');
+    expect(html).not.toContain('tech-experience-panel');
+  });
+  it.each([undefined,[]])('mantiene etiquetas simples sin experiencias %#',technologyExperiences=>{
+    const html=renderPage(Projects,[{...project,technologyExperiences}]);
+    expect(html).toContain('<span>React</span>');
+    expect(html).not.toContain('tech-experience-button');
+  });
+});
