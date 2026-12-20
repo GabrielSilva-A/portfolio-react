@@ -77,3 +77,6 @@ Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y 
 - Alcance funcional implementado y validaciones locales confirmadas. No equivale a autorización de despliegue.
 - Pendientes para 6.10/6.11 y cierre operativo: endpoint público habitual con PostgreSQL y sesión real en recorrido integral, regresión final, confirmación de cierre/rollback de preview y verificación del último commit, limpieza de cualquier dato manual de prueba solo con autorización, transición explícita de skills legado y activación de fuente dinámica. Mantener PORTFOLIO_SOURCE=static.
 - Mantener pendientes de respaldo externo/recuperación integral y protección de contraseñas filtradas. Sin nuevas dependencias ni GitHub Actions. Siguiente módulo: 6.7 experiencia profesional.
+
+## Confirmación posterior al cierre
+Gabriel confirmó ROLLBACK ejecutado y eliminación de PGPASSWORD. En commit 5c75fa1: 511/511 pruebas, 38 archivos, 16 scripts, typecheck correcto, build 219 ms, auditoría de producción sin vulnerabilidades detectadas y git status --short sin salida. Se resuelven los pendientes de rollback y verificación del último commit; restantes pendientes operativos se mantienen.
