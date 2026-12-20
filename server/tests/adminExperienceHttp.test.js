@@ -60,8 +60,8 @@ describe('Experience HTTP and transactions',()=>{
   expect(query).toHaveBeenCalledWith(expect.stringContaining('WHERE perfil_id = $1'),[profileId]);committed();
  });
  it('creates draft with server profile',async()=>{
-  const res=await req('post').send(input);contract('post',201,res);expect(res.body).toEqual(row);
-  expect(query).toHaveBeenCalledWith(expect.stringContaining('INSERT'),[profileId,false,0,...Object.values(input)]);committed();
+  const res=await req('post').send(input);contract('post',201,res);expect(res.body).toEqual({...row,precision_inicio:'mes',precision_finalizacion:null,visible_trayectoria:true});
+  expect(query).toHaveBeenCalledWith(expect.stringContaining('INSERT'),[profileId,false,0,...Object.values(input),null,'mes',null,true]);committed();
  });
  it('updates scoped experience',async()=>{
   const res=await req('patch','/'+id).send({puesto:'Nuevo'});contract('patch',200,res);expect(res.body.puesto).toBe('Nuevo');
