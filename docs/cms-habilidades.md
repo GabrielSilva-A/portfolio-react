@@ -1,50 +1,32 @@
-# Misión 6.6 — Competencias demostradas
+# Misión 6.6 — Experiencias de aprendizaje y aplicación tecnológica
 
-## 6.6.1 — Modelo y reglas de negocio revisados
+## Decisión aprobada
 
-Decisión aprobada el 19/12/2026: sustituir la autoevaluación Básico/Intermedio/Avanzado/Experto por evidencias de cómo se adquirió y aplicó una habilidad ante una necesidad real. El problema determina las tecnologías necesarias, no al revés.
+El reclutador entra a un proyecto, selecciona una tecnología y consulta por qué fue necesaria, cómo se aprendió, cómo se aplicó y qué resultado produjo. No se asignan niveles subjetivos. Una tecnología puede contar historias distintas en distintos proyectos.
 
-### Modelo objetivo (propuesta de diseño)
+## 6.6.1–6.6.2a — Diseño revisado
 
-- habilidades: conservar id, perfil_id, tecnologia_id, descripcion (contexto general de aprendizaje), visible, orden y timestamps. Una habilidad por tecnología y perfil. Retirar nivel del modelo objetivo, sin eliminarlo físicamente hasta resolver compatibilidad.
-- habilidad_proyecto: nueva entidad de evidencia con id, habilidad_id, proyecto_id, problema, aprendizaje, aplicacion, resultado (opcional si no se dispone de resultado verificable), orden, visible y timestamps. Una evidencia por par habilidad/proyecto como alcance inicial; varias experiencias en distintos proyectos. No inventar métricas ni resultados.
-- Vincular únicamente proyectos del mismo perfil y cuya tecnología esté asociada al proyecto; validar esta consistencia también ante cambios concurrentes. Propuesta: FK compuesta a proyecto_tecnologia mediante tecnologia_id redundante controlado y FK compuesta a habilidades; estudiar claves y restricciones antes de migrar. No permitir inconsistencias al desvincular tecnologías.
-- Permitir habilidad sin proyecto como borrador/contexto de aprendizaje; no presentar una evidencia de aplicación inexistente. La publicación de evidencia requiere habilidad visible, evidencia visible y proyecto publicado del mismo perfil.
-- Eliminar habilidad o proyecto con evidencia: propuesta RESTRICT y desvinculación explícita previa para no perder relatos accidentalmente. No eliminar tecnologías al borrar evidencias. No modificar automáticamente asociaciones de proyectos.
-- Resolver perfil único en servidor, no aceptar perfil_id del navegador. Mantener validación de UUID, textos, booleanos, orden, errores seguros, CSRF y no-store.
+Reutilizar public.proyecto_tecnologia, cuya PK compuesta (proyecto_id, tecnologia_id) identifica exactamente el contexto de aplicación. No crear habilidad_proyecto ni nuevas claves redundantes. Propuesta física: agregar necesidad, aprendizaje, aplicacion y resultado (TEXT nullable, máximo 20000 caracteres cada uno); evidencia_visible BOOLEAN NOT NULL DEFAULT false. Permitir borradores parciales; para hacer visible una evidencia exigir necesidad, aprendizaje y aplicacion no blancos. Resultado opcional. Conservar orden y timestamps existentes. La evidencia pública requiere proyecto publicado y evidencia_visible; no exponer texto de borradores ni siquiera en respuestas de proyectos publicados. Revisar permisos de columna y política de lectura existente: el rol portfolio_app tiene SELECT sobre asociaciones de proyectos publicados; si se almacenan textos en la misma tabla, una consulta directa podría leer borradores. Resolver antes de migrar mediante separación física de evidencia con PK/FK compuesta o permisos de columna y acceso seguro a evidencia publicada. Preferir tabla dependiente si es necesario para conservar RLS por fila y evitar privilegios adicionales.
 
-## 6.6.2 — Análisis de impacto y migración (siguiente)
+La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas escrituras administrativas. El contrato público actual y Home.jsx dependen de level; retirar la presentación antigua en una transición explícita, sin inventar niveles ni convertirlos en relatos. Mantener PORTFOLIO_SOURCE=static y datos existentes intactos hasta aprobación de cambios públicos.
 
-Inspección inicial del repositorio: 001_esquema_inicial.sql exige nivel NOT NULL con CHECK; skillRepository.js y schemas.js lo requieren; postgresPortfolioRepository.js lee h.nivel AS level; adminSkillRepository.test.js prueba el contrato antiguo. Las migraciones 003 y 004 definen permisos y RLS por tabla; checkDatabasePermissions.js enumera tablas. Revisar también contrato OpenAPI público, datos estáticos, tipos, componentes, fixtures, scripts y pruebas SQL/HTTP antes de modificar.
+## Reglas de operación
 
-Estrategia: migración aditiva primero, conservar compatibilidad de lectura pública existente mientras se prepara la transición; definir cómo permitir nuevas habilidades sin inventar un nivel (nullable y adaptación de consumidores o transición coordinada). No rellenar niveles ficticios ni eliminar datos existentes. Versionar migración y rollback, comprobar permisos mínimos y RLS, validar con fixtures aisladas. No aplicar cambios a la base real hasta revisar el plan y respaldo. Mantener PORTFOLIO_SOURCE=static.
+- Una historia por asociación proyecto-tecnología. Perfil resuelto por servidor, sin aceptar perfil_id. Solo asociaciones existentes.
+- Actualización diferencial de asociaciones: conservar filas y evidencias cuando cambia orden o se agregan tecnologías; eliminar solo ausentes. Proteger asociaciones con evidencia no vacía de eliminación accidental mediante conflicto 409 y borrado explícito previo; definir también protección al borrar proyecto.
+- Editar evidencia independientemente del orden y del catálogo. Validar textos, visibilidad, UUID, autenticación, CSRF, no-store, transacciones y rollback. No inventar resultados.
+- UI administrativa desde editor de tecnologías del proyecto. Vista pública: tecnología seleccionable y detalle de evidencia disponible; sin evidencia, no mostrar relato ficticio. No exponer proyectos no publicados.
+- No cambiar la semántica del GET/PUT existente sin revisar contrato y pruebas.
 
-## Plan revisado
+## Plan
 
-1. 6.6.1 Concepto y reglas revisadas.
-2. 6.6.2 Inventario de dependencias, diseño físico, migración y compatibilidad.
-3. 6.6.3 Contratos OpenAPI administrativos y estrategia del contrato público.
-4. 6.6.4 Repositorios, servicios, controladores y rutas.
-5. 6.6.5 Interfaz de habilidades y evidencias, con estilos existentes.
-6. 6.6.6 Pruebas automatizadas, seguridad, integridad y regresión.
-7. 6.6.7 Validación funcional real y cierre.
+1. 6.6.1–6.6.2a: concepto y diseño revisados (documentados).
+2. 6.6.2b: actualización diferencial de asociaciones y pruebas de regresión.
+3. 6.6.2c: resolver aislamiento de borradores, diseño físico definitivo, respaldo, migración y pruebas SQL aisladas.
+4. 6.6.3: contrato OpenAPI administrativo y público.
+5. 6.6.4: repositorios, servicios, controladores y rutas.
+6. 6.6.5: editor administrativo y vista pública compatible con fuente estática.
+7. 6.6.6: pruebas automatizadas y seguridad.
+8. 6.6.7: validación funcional y cierre.
 
-Pendientes de decisión técnica: claves compuestas, política de eliminación, compatibilidad temporal del campo nivel y publicación de habilidades sin evidencia. No se ha ejecutado migración ni cambiado código funcional.
-
-## 6.6.2 — Diseño físico y transición (6.6.2a)
-
-Inventario confirmado: Home.jsx invoca skill.level.toLowerCase() y muestra el nivel; OpenAPI Skill requiere level string; postgresPortfolioRepository.js selecciona h.nivel; integrationFixtures.js inserta niveles; adminSkillRepository.test.js verifica SQL con nivel. database/README.md documenta migraciones numeradas y respaldo/restauración pendiente. No cambiar nivel a NULL mientras el consumidor público dinámico espere string sin adaptar su contrato.
-
-### Integridad propuesta
-
-habilidad_proyecto: id UUID PK; habilidad_id, proyecto_id, perfil_id, tecnologia_id UUID NOT NULL; problema, aprendizaje, aplicacion TEXT NOT NULL no blancos (máximo 20000 caracteres cada uno); resultado TEXT nullable (máximo 20000); visible boolean DEFAULT false; orden integer DEFAULT 0 no negativo; created_at y updated_at timestamptz. UNIQUE(habilidad_id, proyecto_id). El perfil y tecnología redundantes se derivan en servidor y quedan protegidos por FK compuestas, no se aceptan del cliente.
-
-- UNIQUE(id, perfil_id, tecnologia_id) en habilidades y UNIQUE(id, perfil_id) en proyectos como claves referenciables.
-- FK (habilidad_id, perfil_id, tecnologia_id) a habilidades; FK (proyecto_id, perfil_id) a proyectos; FK (proyecto_id, tecnologia_id) a proyecto_tecnologia. ON DELETE RESTRICT y ON UPDATE RESTRICT. Índices de columnas FK según consultas y borrados. Evitar cambios de tecnología de habilidad con evidencia hasta desvincularla explícitamente.
-- RLS habilitada; revocar PUBLIC, anon, authenticated, service_role según patrón existente; portfolio_admin CRUD, portfolio_app SELECT únicamente con política que compruebe evidencia visible, habilidad visible y proyecto publicado. Sin acceso directo desde navegador.
-- El repositorio de asociaciones de 6.5 actualmente borra todas las filas y reinserta incluso si solo cambia el orden. Con FK RESTRICT esto fallaría cuando una evidencia referencia una asociación conservada. Antes de introducir FK, cambiar a DELETE solo de ausentes + INSERT ON CONFLICT DO UPDATE de orden para conservadas, en la misma transacción y con pruebas de regresión. Eliminar asociación referenciada debe devolver 409 y rollback, sin perder evidencia. Mantener contrato GET/PUT y orden.
-- Transición: primero preparar compatibilidad del repositorio público, contrato y Home para aceptar habilidades sin nivel sin mostrar calificaciones inventadas; conservar el modo estático sin cambios visuales hasta fase pública. Después permitir nivel NULL conservando datos antiguos, incorporar tabla de evidencias y adaptar CRUD. Retirada física del nivel solo tras comprobar consumidores y respaldo; no convertir etiquetas antiguas en evidencias ficticias.
-
-### Secuencia de implementación
-
-6.6.2a diseño documentado; 6.6.2b adaptación diferencial de asociaciones con pruebas; 6.6.2c compatibilidad de lectura pública; 6.6.2d migración aditiva y pruebas SQL aisladas; 6.6.2e verificación de permisos y esquema. Antes de aplicar migración al entorno real, verificar proyecto correcto, respaldo recuperable y estado actual. No se ha aplicado SQL ni cambiado código funcional en este paso. El cierre operativo de respaldo/restauración sigue pendiente.
+Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y habilidad_proyecto. No se ejecutó SQL ni se modificó código funcional. Referencia de regresión: 439 pruebas aprobadas en 6.5. Respaldo/restauración real pendiente antes de migrar.
