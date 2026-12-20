@@ -75,6 +75,42 @@ async function main() {
     assert.deepEqual((await publicProject()).technologies,[tag+'-b',tag+'-a']);
     assert.deepEqual((await req('get')).body,read.body);
     console.log('OK: conflicto y reordenamiento sin perdida');
+    await admin.query('UPDATE public.proyectos SET publicado=false WHERE id=$1',[project]);
+    assert.equal(await publicProject(),undefined);
+    await admin.query('UPDATE public.proyectos SET publicado=true WHERE id=$1',[project]);
+    assert.equal((await publicProject()).technologyExperiences.length,1);
+    verify('put',200,await req('put').send({...visible,visible:false}));
+    assert.deepEqual((await publicProject()).technologyExperiences,[]);
+    verify('put',200,await req('put').send(visible));
+    console.log('OK: despublicacion, republicacion y visibilidad individual');
+
+    const first={...visible,resultado:'Primera escritura'};
+    const second={...visible,resultado:'Segunda escritura'};
+    const responses=await Promise.all([req('put').send(first),req('put').send(second)]);
+    for(const response of responses)verify('put',200,response);
+    const final=await req('get');verify('get',200,final);
+    assert.ok([first.resultado,second.resultado].includes(final.body.resultado));
+    for(const key of ['necesidad','aprendizaje','aplicacion','visible'])assert.equal(final.body[key],visible[key]);
+    assert.equal((await publicProject()).technologyExperiences[0].resultado,final.body.resultado);
+    console.log('OK: escrituras concurrentes y consistencia publica');
+
+    const blocker=await admin.connect();
+    try {
+      await blocker.query('BEGIN');
+      await blocker.query('LOCK TABLE public.proyectos IN SHARE ROW EXCLUSIVE MODE');
+      const conflict=await req('put').send({...visible,resultado:'No debe guardarse'});
+      verify('put',409,conflict);
+    } finally {
+      try { await blocker.query('ROLLBACK'); } finally { blocker.release(); }
+    }
+    const afterConflict=await req('get');verify('get',200,afterConflict);
+    assert.deepEqual(afterConflict.body,final.body);
+    console.log('OK: timeout de bloqueo y conservacion de datos');
+
+    const race=await Promise.all([req('put').send(visible),replace([b])]);
+    verify('put',200,race[0]);assert.equal(race[1].status,409);
+    assert.deepEqual((await publicProject()).technologies,[tag+'-b',tag+'-a']);
+    console.log('OK: escritura concurrente con desvinculacion protegida');
     verify('delete',204,await req('delete').send({}));
     verify('get',404,await req('get'));
     assert.deepEqual((await publicProject()).technologyExperiences,[]);
