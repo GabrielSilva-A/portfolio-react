@@ -7,7 +7,7 @@ Fecha: 12/12/2026. Estimaciones orientativas, sin incluir estudio adicional. Tot
 | 3 Persistencia | 5–8 | Esquema y pruebas completos; cierre operativo pendiente |
 | 4 Backend | 6–9 | Completa: 4.1–4.10 |
 | 5 Seguridad | 4–6 | Cerrada funcionalmente; pendientes de producción |
-| 6 Administración | 8–12 | En curso (6.5 cerrada) |
+| 6 Administración | 8–12 | En curso (6.6 cerrada funcionalmente) |
 | 7 Multimedia | 3–5 | Pendiente |
 | 8 Portfolio público | 6–10 | Pendiente |
 | 9 Calidad | 5–8 | Pendiente |
@@ -71,7 +71,7 @@ Salida: publicar un proyecto sin modificar código ni desplegar. RF-11 a RF-18 y
 - [x] 6.3 Catálogo: 389 pruebas aprobadas, build, auditoría sin vulnerabilidades y validación manual confirmada por Gabriel el 19/12/2026 (da7ebed).
 - [x] 6.4 Proyectos: 415 pruebas aprobadas, build, auditoría y 10 verificaciones manuales confirmadas el 19/12/2026 ([evidencia](cms-proyectos.md), 9424d9b).
 - [x] 6.5 Asociaciones: 439 pruebas aprobadas, 11 verificaciones manuales, estilos aprobados, build y auditoría de producción correctos el 19/12/2026 ([evidencia](cms-proyecto-tecnologias.md)).
-- [ ] 6.6 Experiencias de aprendizaje y aplicación tecnológica; 6.6.2 cerrada, siguiente 6.6.3; [diseño y evidencia](cms-habilidades.md).
+- [x] 6.6 Experiencias de aprendizaje y aplicación tecnológica: cierre funcional local, 511 pruebas y diez validaciones visuales confirmadas; pendientes de cierre operativo y publicación registrados en [diseño y evidencia](cms-habilidades.md).
 - [ ] 6.7–6.11 Módulos restantes y publicación; consultar [seguimiento](arquitectura-cms.md).
 ## 7. Multimedia
 Evaluar almacenamiento de objetos, carga y galerías, certificados, CV, límites de tipo/tamaño, permisos y eliminación consistente.
