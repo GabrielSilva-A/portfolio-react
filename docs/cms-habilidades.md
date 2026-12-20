@@ -21,13 +21,13 @@ La tabla habilidades y nivel quedan como legado sin modificaciones ni nuevas esc
 ## Plan
 
 1. 6.6.1–6.6.2a: concepto y diseño revisados (documentados).
-2. 6.6.2b: actualización diferencial implementada; 440/440 pruebas locales aprobadas, integración PostgreSQL pendiente.
+2. 6.6.2b: actualización diferencial implementada; 440/440 pruebas locales aprobadas inicialmente; integración PostgreSQL aprobada posteriormente en 6.6.6.
 3. 6.6.2c: diseño físico definitivo documentado; respaldo, migración local y remota, pruebas SQL aisladas y verificadores aprobados; cerrada.
-4. 6.6.3: contrato OpenAPI administrativo y público.
-5. 6.6.4: repositorios, servicios, controladores y rutas.
-6. 6.6.5: editor administrativo y vista pública compatible con fuente estática.
-7. 6.6.6: pruebas automatizadas y seguridad.
-8. 6.6.7: validación funcional y cierre.
+4. 6.6.3: contrato OpenAPI administrativo y público (completado).
+5. 6.6.4: repositorios, servicios, controladores y rutas (completado).
+6. 6.6.5: editor administrativo y vista pública compatible con fuente estática (completado).
+7. 6.6.6: pruebas automatizadas, integración, seguridad y validación visual (completado).
+8. 6.6.7: documentación y cierre funcional local (completado; pendientes operativos registrados).
 
 Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y habilidad_proyecto. En la etapa de diseño no se ejecutó SQL ni se modificó código funcional. Referencia de regresión: 439 pruebas aprobadas en 6.5. Respaldo/restauración adaptada local validada posteriormente; ver evidencia al final.
 
@@ -61,3 +61,19 @@ Este diseño reemplaza las propuestas anteriores de habilidad por tecnología y 
 - Sesión, CSRF en mutaciones, no-store, errores genéricos, 409 por perfil ambiguo/integridad/concurrencia. Borrado de experiencia no modifica catálogo ni asociación.
 - GET /api/portfolio conserva technologies y agrega technologyExperiences opcional por proyecto; cada elemento contiene technology (nombre exacto del catálogo en technologies), necesidad, aprendizaje, aplicacion y resultado. Orden de asociación, solo relatos visibles de proyectos publicados; array vacío en PostgreSQL, campo omitible en fuente estática. No exponer IDs internos ni borradores. No retirar skills legado ni activar fuente dinámica.
 - Contrato versionado en postman/specs/openapi.json, commit 10a6340. Implementación y pruebas HTTP pendientes. Validación local de regresión pendiente; no se ejecutaron solicitudes reales ni se modificó Supabase.
+
+## 6.6.4–6.6.5 — Implementación
+- Repositorio, servicio transaccional, controlador y rutas administrativas implementados; validación de UUID, cuerpo, perfil único, sesión y CSRF. Bloqueos compatibles con proyectos y asociaciones, timeout de 5 s y traducción de conflictos.
+- Repositorio público PostgreSQL agrega technologyExperiences sin alterar technologies. Editor administrativo desde asociación guardada; borradores, publicación, confirmación de borrado y protección ante cambios pendientes. Tarjeta pública con selección de tecnología, relato desplegable y resultado opcional; TypeScript valida la estructura y pertenencia al catálogo.
+- Validación manual administrativa y estilos confirmados por Gabriel; commits de estilo 7bb0725 y 4de450f. Vista pública 6813771, f070f26 y 959c9dd. Pruebas frontend f119cdd y 36600a1.
+
+## 6.6.6 — Evidencias de pruebas
+- 6.6.6.1 (df5399a): script checkTechnologyExperienceRepository.js, PostgreSQL local portfolio_restore_test; creación, lectura, aislamiento por perfil, reordenamiento, protección de desvinculación, borrado explícito y ROLLBACK confirmados por terminal.
+- 6.6.6.2 (a2f4c34): checkTechnologyExperienceHttp.js, Supertest con sesión simulada y servicios/SQL reales, respuestas OpenAPI, 401/403/422/404/200/409/204, lectura pública por repositorio con rol portfolio_app y limpieza de fixtures confirmada.
+- 6.6.6.3 (a64ea80): nueve mensajes OK en terminal, incluyendo despublicación/republicación, visibilidad individual, escrituras concurrentes, timeout de bloqueo, protección de asociación y limpieza. Último npm run verify documentado: 511/511 pruebas, 38 archivos, typecheck, 15 scripts, build 168 ms, cero vulnerabilidades detectadas por auditoría de producción.
+- 6.6.6.4 (a131e38): previewTechnologyExperiences.js sirve el build en loopback, obtiene datos ficticios desde el repositorio y servicio públicos con rol portfolio_app, adapta los límites transaccionales a una transacción externa y expone un endpoint de prueba aislado. Gabriel confirmó las diez verificaciones visuales (Inicio/Proyectos, selección, contenido, ausencia de resultado opcional, borrador oculto, cierre, responsive y teclado). No se recibió salida de terminal de este último commit ni confirmación explícita del ROLLBACK de la vista.
+
+## 6.6.7 — Cierre funcional local (20/12/2026)
+- Alcance funcional implementado y validaciones locales confirmadas. No equivale a autorización de despliegue.
+- Pendientes para 6.10/6.11 y cierre operativo: endpoint público habitual con PostgreSQL y sesión real en recorrido integral, regresión final, confirmación de cierre/rollback de preview y verificación del último commit, limpieza de cualquier dato manual de prueba solo con autorización, transición explícita de skills legado y activación de fuente dinámica. Mantener PORTFOLIO_SOURCE=static.
+- Mantener pendientes de respaldo externo/recuperación integral y protección de contraseñas filtradas. Sin nuevas dependencias ni GitHub Actions. Siguiente módulo: 6.7 experiencia profesional.
