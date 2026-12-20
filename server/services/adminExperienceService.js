@@ -74,6 +74,12 @@ function createAdminExperienceService({ poolProvider = getAdminPool } = {}) {
     return transaction(async (repo, profileId) => {
       const current = dto(existing(await repo.getExperienceById(profileId,id)));
       const patch={...data};
+      // Legacy clients changing both dates retain exact chronological validation.
+      if(data.fecha_inicio && data.fecha_finalizacion &&
+         data.fecha_inicio!==current.fecha_inicio && data.fecha_finalizacion!==current.fecha_finalizacion &&
+         !Object.hasOwn(data,'precision_inicio') && !Object.hasOwn(data,'precision_finalizacion')){
+        validated({...Object.fromEntries(fields.map(key=>[key,current[key]])),...data},false,false);
+      }
       for(const [date,precision] of [['fecha_inicio','precision_inicio'],['fecha_finalizacion','precision_finalizacion']]){
         if(Object.hasOwn(patch,date)&&!Object.hasOwn(patch,precision)&&patch[date]!==current[date])patch[precision]=patch[date]===null?null:'mes';
       }
