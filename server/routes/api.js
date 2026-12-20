@@ -1,4 +1,5 @@
 const express = require('express');
+const {createConfiguredStorage}=require('../services/configuredDocumentStorage');
 const {createController: createPublicDocumentController}=require('../controllers/publicDocumentController');
 const {createService: createPublicDocumentService}=require('../services/publicDocumentService');
 const { getPortfolio } = require('../controllers/portfolioController');
@@ -79,7 +80,7 @@ router.delete('/admin/experiences/:id', csrf, validateUuidParam('id'), (req, res
 }, experiences.remove);
 
 router.get('/portfolio', getPortfolio);
-router.get('/portfolio/documents/:id', createPublicDocumentController({documentService:documentService??createPublicDocumentService({env})}));
+router.get('/portfolio/documents/:id', createPublicDocumentController({documentService:documentService??createPublicDocumentService({env,storage:createConfiguredStorage({env})})}));
 router.post('/contact', validateContact, submitContact);
 
 return router;
