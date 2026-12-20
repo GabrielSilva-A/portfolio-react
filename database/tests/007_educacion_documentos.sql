@@ -14,18 +14,18 @@ BEGIN
  INSERT INTO public.educacion(id,perfil_id,institucion,titulo,fecha_inicio,estado) VALUES(e,p,'TEST','TEST','2024-01-01','En curso');
  FOR i IN 1..10 LOOP
   n := CASE WHEN i=1 THEN d ELSE gen_random_uuid() END;
-  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo)
-  VALUES(n,e,'TEST','Certificado',e::text||'/'||n::text||'.jpg','image/jpeg',5000000,i);
+  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo,hash_sha256)
+  VALUES(n,e,'TEST','Certificado',e::text||'/'||n::text||'.jpg','image/jpeg',5000000,i,repeat('a',64));
  END LOOP;
  n := gen_random_uuid();
  BEGIN
-  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo)
-  VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.jpg','image/jpeg',1,11);
+  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo,hash_sha256)
+  VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.jpg','image/jpeg',1,11,repeat('a',64));
   RAISE EXCEPTION 'Cupo 11 permitido';
  EXCEPTION WHEN check_violation THEN NULL; END;
  BEGIN
-  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo)
-  VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.jpg','image/jpeg',1,1);
+  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo,hash_sha256)
+  VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.jpg','image/jpeg',1,1,repeat('a',64));
   RAISE EXCEPTION 'Cupo duplicado permitido';
  EXCEPTION WHEN unique_violation THEN NULL; END;
  BEGIN
@@ -43,19 +43,19 @@ BEGIN
  DELETE FROM public.educacion_documentos WHERE educacion_id=e AND cupo=10;
  FOREACH i IN ARRAY ARRAY[0,5000001] LOOP
   BEGIN
-   INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo)
-   VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.jpg','image/jpeg',i,10);
+   INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo,hash_sha256)
+   VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.jpg','image/jpeg',i,10,repeat('a',64));
    RAISE EXCEPTION 'Tamano invalido permitido';
   EXCEPTION WHEN check_violation THEN NULL; END;
  END LOOP;
  BEGIN
-  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo)
-  VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.pdf','application/pdf',1,10);
+  INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo,hash_sha256)
+  VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.pdf','application/pdf',1,10,repeat('a',64));
   RAISE EXCEPTION 'PDF permitido';
  EXCEPTION WHEN check_violation THEN NULL; END;
- INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo)
- VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.png','image/png',1,10);
- UPDATE public.educacion_documentos SET estado='DISPONIBLE',visible=true WHERE id=d;
+ INSERT INTO public.educacion_documentos(id,educacion_id,nombre,tipo,ruta_storage,mime_type,tamano_bytes,cupo,hash_sha256)
+ VALUES(n,e,'TEST','Otro',e::text||'/'||n::text||'.png','image/png',1,10,repeat('a',64));
+ UPDATE public.educacion_documentos SET estado='DISPONIBLE',operacion_pendiente=NULL,visible=true WHERE id=d;
  RAISE NOTICE 'OK: cupos, limites, identidad y publicacion';
 END $test$;
 RESET ROLE;
