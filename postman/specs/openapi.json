@@ -5458,6 +5458,137 @@
           }
         }
       }
+    },
+    "/api/portfolio/documents/{id}": {
+      "get": {
+        "operationId": "getPublicDocument",
+        "summary": "Consultar imagen académica publicada",
+        "description": "Solo fuente postgres; autorización por perfil y visibilidad de documento, educación y trayectoria. UUID inválido u oculto devuelve 404. Sin rangos parciales ni redirecciones. Máximo 5000000 bytes, dos lecturas activas por instancia, timeout de lectura 10 segundos.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Imagen verificada",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5000000
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Documento no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Documento no disponible."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno o integridad inconsistente",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "message": "No se pudo cargar el documento."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Saturación o dependencia no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Servicio temporalmente no disponible."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
