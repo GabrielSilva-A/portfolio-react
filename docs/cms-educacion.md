@@ -53,3 +53,21 @@ La ampliación afecta también al contrato y editor de experiencia profesional (
 ## 6.8.2b — Inspección y límites aprobados
 Inspección remota de solo lectura: educacion tiene 0 registros y experiencias 1; ambas tienen RLS habilitado, SELECT para portfolio_app condicionado a visible y CRUD para portfolio_admin. Restricciones temporales actuales: educacion_check y experiencias_check. Storage tiene 0 buckets. Preservar el registro existente y las políticas generales.
 Usuario aprueba máximo 10 imágenes por formación, 5 MB por imagen (5.000.000 bytes como convención propuesta), JPEG/PNG/WebP. Bucket privado portfolio-documentos propuesto; documentos ocultos inicialmente. Sin contratación adicional. Cuota efectiva de la organización y documentación vigente de Storage pendientes de verificación antes de crear el bucket. No se ejecutaron migraciones ni cambios remotos de base de datos.
+
+## Cierre 6.8.2 — Validacion local del modelo
+
+Migraciones 007 y 008 aplicadas exclusivamente en portfolio_restore_test. Pruebas confirmadas por salida de terminal del operador:
+
+- 004: compatibilidad, periodos, precision, visibilidad y tipo; rollback.
+- 005: RLS y bloqueo de escrituras publicas; rollback.
+- 006: conservacion de filas y timestamps historicos y reactivacion de auditoria, en portfolio_migration007_test reconstruida desde 001. Eliminacion de esta base no confirmada.
+- 007: cupos, tamanos declarados, formatos, identidad, publicacion, FK y RLS; rollback.
+- checkEducationDocumentConcurrency.js: dos transacciones reales, espera observada mediante pg_blocking_pids, conflicto 23505, diez documentos y limpieza confirmada.
+
+El cupo 1..10 y UNIQUE(educacion_id,cupo) garantizan el limite incluso con concurrencia. El orden visual es independiente. Los estados pendientes y de error ocupan cupo hasta su reconciliacion. La ruta se deriva de UUID y MIME y es inmutable. RLS exige documento disponible y visible y educacion visible; el filtro de trayectoria se aplicara adicionalmente al construir su DTO. No se expondra ruta_storage en respuestas publicas.
+
+Limitaciones: las pruebas SQL no verifican bytes reales ni existencia del objeto; el backend debe controlar transiciones, reconciliacion y borrado fisico antes de liberar cupos. La compatibilidad temporal heredada no distingue omision de precision de su conservacion explicita; el nuevo backend escribira fecha y precision juntas. No se han aplicado 007/008 remotamente ni creado buckets. PORTFOLIO_SOURCE permanece sin cambios. La verificacion general npm run verify posterior a 008 queda pendiente.
+
+## 6.8.3 — Diseno de almacenamiento (pendiente de implementacion)
+
+Bucket privado portfolio-documentos; maximo 5000000 bytes por objeto, JPEG/PNG/WebP. El backend sera el unico intermediario autorizado; no entregar credenciales privilegiadas al navegador. Validar bytes y dimensiones, no confiar en MIME declarado. Reservar metadatos antes de subir, confirmar disponibilidad tras verificar el objeto; ocultar antes de eliminar y liberar cupo solo tras confirmar ausencia del objeto. Ante resultados ambiguos conservar registro recuperable y reconciliar por ruta exacta, sin reintentos ciegos. Evaluar proxy de lectura frente a URL firmada de corta duracion, considerando revocacion, cache y consumo. Verificar plan y cuotas reales antes de crear bucket. No introducir dependencias pagas ni activar fuente publica sin autorizacion.
