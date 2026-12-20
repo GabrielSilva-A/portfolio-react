@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 const {createRepository} = createRequire(import.meta.url)('../repositories/admin/educationRepository');
 const profile = '43000000-0000-4000-8000-000000000001';
 const id = '43000000-0000-4000-8000-000000000002';
-const data = {institucion:'Empresa',titulo:'Dev',fecha_inicio:'2025-01-01',estado:'En curso'};
+const data = {institucion:'Empresa',titulo:'Dev',fecha_inicio:'2025-01-01',estado:'En curso',tipo:'Curso',precision_inicio:'mes'};
 const row = {id,perfil_id:profile,...data};
 function setup(rows=[row]){
   const query=vi.fn().mockResolvedValue({rows});
@@ -14,7 +14,7 @@ describe('Admin education records',()=>{
   it('creates scoped education',async()=>{
     const {repo,query}=setup();
     expect(await repo.createEducation(profile,data)).toEqual(row);
-    expect(query).toHaveBeenCalledWith('INSERT INTO public.educacion (perfil_id, institucion, titulo, fecha_inicio, estado) VALUES ($1, $2, $3, $4, $5) RETURNING *',[profile,...Object.values(data)]);
+    expect(query).toHaveBeenCalledWith('INSERT INTO public.educacion (perfil_id, institucion, titulo, fecha_inicio, estado, tipo, precision_inicio) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',[profile,...Object.values(data)]);
   });
   it('lists scoped education records',async()=>{
     const {repo,query}=setup();
@@ -28,8 +28,8 @@ describe('Admin education records',()=>{
   });
   it('updates partial fields and allows ongoing education',async()=>{
     const {repo,query}=setup();
-    await repo.updateEducation(profile,id,{fecha_finalizacion:null,visible:false,estado:'Interrumpido'});
-    expect(query).toHaveBeenCalledWith('UPDATE public.educacion SET fecha_finalizacion = $3, visible = $4, estado = $5 WHERE perfil_id = $1 AND id = $2 RETURNING *',[profile,id,null,false,'Interrumpido']);
+    await repo.updateEducation(profile,id,{fecha_finalizacion:null,precision_finalizacion:null,visible:false,estado:'Interrumpido'});
+    expect(query).toHaveBeenCalledWith('UPDATE public.educacion SET fecha_finalizacion = $3, precision_finalizacion = $4, visible = $5, estado = $6 WHERE perfil_id = $1 AND id = $2 RETURNING *',[profile,id,null,null,false,'Interrumpido']);
   });
   it('deletes scoped education',async()=>{
     const {repo,query}=setup();
@@ -56,6 +56,32 @@ describe('Admin education records',()=>{
     const {repo,query}=setup();
     const error=Object.assign(new Error('invalid date range'),{code:'23514'});
     query.mockRejectedValueOnce(error);
-    await expect(repo.updateEducation(profile,id,{fecha_finalizacion:'2024-01-01'})).rejects.toBe(error);
+    await expect(repo.updateEducation(profile,id,{fecha_finalizacion:'2024-01-01',precision_finalizacion:'mes'})).rejects.toBe(error);
+  });
+  it('persists trajectory visibility independently',async()=>{
+    const {repo,query}=setup();
+    await repo.updateEducation(profile,id,{visible_trayectoria:false});
+    expect(query).toHaveBeenCalledWith('UPDATE public.educacion SET visible_trayectoria = $3 WHERE perfil_id = $1 AND id = $2 RETURNING *',[profile,id,false]);
+  });
+  it.each([
+    {tipo:'Invalid'}, {precision_inicio:'anio'}, {fecha_inicio:'2025-01-01'},
+    {fecha_finalizacion:null,precision_finalizacion:'mes'},
+    {fecha_inicio:'2025-02-29',precision_inicio:'mes'},
+    {visible_trayectoria:'false'}, {titulo:'x'.repeat(151)},
+    {descripcion:'x'.repeat(20001)}, {descripcion:'a\0b'},
+    {estado:'En curso',fecha_finalizacion:'2025-12-01',precision_finalizacion:'mes'},
+    {fecha_inicio:'2026-01-01',precision_inicio:'anio',fecha_finalizacion:'2025-12-01',precision_finalizacion:'mes'}
+  ])('rejects invalid education patch %# before SQL',async invalid=>{
+    const {repo,query}=setup();
+    await expect(repo.updateEducation(profile,id,invalid)).rejects.toThrow();
+    expect(query).not.toHaveBeenCalled();
+  });
+  it('rejects creation without type or precision',async()=>{
+    const {repo,query}=setup();
+    for(const key of ['tipo','precision_inicio']){
+      const invalid={...data};delete invalid[key];
+      await expect(repo.createEducation(profile,invalid)).rejects.toThrow();
+    }
+    expect(query).not.toHaveBeenCalled();
   });
 });
