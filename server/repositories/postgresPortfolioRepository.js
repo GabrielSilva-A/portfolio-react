@@ -10,7 +10,16 @@ const queries = {
     COALESCE(p.imagen_portada_url, '') AS image,
     ARRAY(SELECT t.nombre FROM public.proyecto_tecnologia pt
       JOIN public.tecnologias t ON t.id = pt.tecnologia_id
-      WHERE pt.proyecto_id = p.id ORDER BY pt.orden, t.id) AS technologies
+      WHERE pt.proyecto_id = p.id ORDER BY pt.orden, t.id) AS technologies,
+    COALESCE((SELECT jsonb_agg(jsonb_build_object(
+      'technology', t.nombre, 'necesidad', e.necesidad,
+      'aprendizaje', e.aprendizaje, 'aplicacion', e.aplicacion,
+      'resultado', e.resultado) ORDER BY pt.orden, t.id)
+      FROM public.proyecto_tecnologia pt
+      JOIN public.tecnologias t ON t.id = pt.tecnologia_id
+      JOIN public.experiencias_tecnologicas e
+        ON e.proyecto_id = pt.proyecto_id AND e.tecnologia_id = pt.tecnologia_id
+      WHERE pt.proyecto_id = p.id AND e.visible), '[]'::jsonb) AS "technologyExperiences"
     FROM public.proyectos p WHERE p.perfil_id = $1 AND p.publicado
     ORDER BY p.orden, p.id`,
   skills: `SELECT t.nombre AS name, h.nivel AS level, c.nombre AS category,
