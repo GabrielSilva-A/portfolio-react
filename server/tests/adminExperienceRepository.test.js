@@ -52,6 +52,25 @@ describe('Admin experiences',()=>{
     }
     expect(query).not.toHaveBeenCalled();
   });
+  it.each([
+    {organizacion:'x'.repeat(151)},
+    {puesto:'x'.repeat(151)},
+    {descripcion:'x'.repeat(20001)},
+    {descripcion:'a\0b'},
+    {fecha_inicio:'2025-02-29'},
+    {fecha_inicio:'0000-01-01'},
+    {fecha_inicio:'2025-02-01',fecha_finalizacion:'2025-01-01'},
+    {orden:2147483648}
+  ])('rejects invalid fields before querying: %#',async(invalid)=>{
+    const {repo,query}=setup();
+    await expect(repo.updateExperience(profile,id,invalid)).rejects.toThrow();
+    expect(query).not.toHaveBeenCalled();
+  });
+  it('rejects reversed dates on creation before SQL',async()=>{
+    const {repo,query}=setup();
+    await expect(repo.createExperience(profile,{...data,fecha_finalizacion:'2024-12-31'})).rejects.toThrow();
+    expect(query).not.toHaveBeenCalled();
+  });
   it('propagates database date constraints',async()=>{
     const {repo,query}=setup();
     const error=Object.assign(new Error('invalid date range'),{code:'23514'});
