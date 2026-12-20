@@ -32,6 +32,15 @@ async function main() {
     await relations.replaceTechnologies(profile,project,[a,b]);
     assert.deepEqual(await ids(),[a,b]);
     console.log('OK: asociacion y orden');
+    const initial = await relations.listTechnologies(profile,project);
+    await relations.replaceTechnologies(profile,project,[b,a]);
+    const reordered = await relations.listTechnologies(profile,project);
+    assert.deepEqual(reordered.map(r=>r.tecnologia_id),[b,a]);
+    for (const link of reordered) {
+      const previous = initial.find(r=>r.tecnologia_id===link.tecnologia_id);
+      assert.equal(new Date(link.created_at).getTime(),new Date(previous.created_at).getTime());
+    }
+    console.log('OK: reordenamiento conserva fecha de creación');
     await relations.replaceTechnologies(profile,project,[b]);
     assert.deepEqual(await ids(),[b]);
     console.log('OK: reemplazo');
