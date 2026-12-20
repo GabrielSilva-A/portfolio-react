@@ -3,7 +3,7 @@ function checkId(id) {
   if (!uuid(id)) throw new Error('Invalid ID');
 }
 function entries(data, creating = false) {
-  if (validate('experience', data, {partial: !creating}).length) {
+  if (validate('experience', data, {partial: !creating, canonical:false}).length) {
     throw new Error('Invalid experience data');
   }
   return Object.entries(data);
