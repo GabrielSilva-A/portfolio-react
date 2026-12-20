@@ -13,7 +13,7 @@ function setup(responses) {
 describe('PostgreSQL portfolio repository', () => {
   it('maps all sections and parameterizes every read', async () => {
     const profile = { id, name: 'Test', title: 'Dev', about: 'Test', email: 'test@example.invalid', location: '' };
-    const projects = [{ title: 'Project', description: 'Test', technologies: ['JS'], github_url: '', demo_url: '', image: '' }];
+    const projects = [{ title: 'Project', description: 'Test', technologies: ['JS'], technologyExperiences: [{technology:'JS',necesidad:'Test',aprendizaje:'Test',aplicacion:'Test',resultado:null}], github_url: '', demo_url: '', image: '' }];
     const skills = [{ name: 'JS', level: 'Básico', category: 'Web', icon: '' }];
     const experience = [{ position: 'Dev', company: 'Test', period: '2025 - Actualidad', description: '' }];
     const education = [{ degree: 'Test', institution: 'Test', period: '2025 - Sin fecha de finalización' }];
@@ -29,6 +29,17 @@ describe('PostgreSQL portfolio repository', () => {
     }
     expect(client.query).toHaveBeenLastCalledWith('COMMIT');
     expect(client.release).toHaveBeenCalledTimes(1);
+  });
+  it('queries only visible experiences of published projects in association order', async () => {
+    const {client,repo}=setup([[],[{id}], [{technologies:['JS'],technologyExperiences:[]}]]);
+    const result=await repo.getPortfolio(id);
+    const sql=client.query.mock.calls[2][0];
+    expect(sql).toContain('e.proyecto_id = pt.proyecto_id AND e.tecnologia_id = pt.tecnologia_id');
+    expect(sql).toContain('WHERE pt.proyecto_id = p.id AND e.visible');
+    expect(sql).toContain('WHERE p.perfil_id = $1 AND p.publicado');
+    expect(sql).toContain('ORDER BY pt.orden, t.id');
+    expect(sql).toContain("'[]'::jsonb");
+    expect(result.projects[0].technologyExperiences).toEqual([]);
   });
   it('returns null when the profile does not exist', async () => {
     const { client, repo } = setup([[], []]);
