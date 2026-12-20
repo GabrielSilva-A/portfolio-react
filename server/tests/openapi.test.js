@@ -28,7 +28,13 @@ describe('OpenAPI response contract',()=>{
        continue;
      }
      const media=res.content['application/json'];
-     if(media.example) check(media.schema,media.example);
+     if(media?.example) check(media.schema,media.example);
+     if(!media){
+       expect(Object.keys(res.content).sort()).toEqual(['image/jpeg','image/png','image/webp']);
+       for(const binary of Object.values(res.content)) expect(binary.schema).toEqual({type:'string',format:'binary'});
+       expect(res.headers['Cache-Control'].schema.const).toBe('no-store');
+       expect(res.headers['X-Content-Type-Options'].schema.const).toBe('nosniff');
+     }
    }
  });
  it('GET 200',async()=>{vi.stubEnv('PORTFOLIO_SOURCE','static');response('/api/portfolio','get',200,await request(app).get('/api/portfolio'));});
