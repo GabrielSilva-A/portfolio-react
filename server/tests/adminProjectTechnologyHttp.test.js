@@ -25,12 +25,14 @@ describe('Project technology HTTP and transaction boundaries',()=>{
    else if(sql==='ROLLBACK')pending=null;
    else if(sql.startsWith('LOCK TABLE public.proyectos')&&lockFailure)throw fail(lockFailure);
    else if(sql.includes('FROM public.perfiles'))return {rows:profiles};
-   else if(sql.startsWith('SELECT')&&sql.includes('FROM public.proyecto_tecnologia'))return {rows:pending};
+   else if(sql.startsWith('SELECT')&&sql.includes('FROM public.proyecto_tecnologia'))return {rows:[...pending].sort((x,y)=>x.orden-y.orden)};
    else if(sql.startsWith('SELECT')&&sql.includes('FROM public.proyectos'))return {rows:exists?[{id:project}]:[]};
-   else if(sql.startsWith('DELETE FROM public.proyecto_tecnologia'))pending=[];
+   else if(sql.startsWith('DELETE FROM public.proyecto_tecnologia'))pending=pending.filter(link=>params[1].includes(link.tecnologia_id));
    else if(sql.startsWith('INSERT INTO public.proyecto_tecnologia')){
     if(params[1]===insertFailure)throw fail('23503');
-    const link=row(params[1],params[2]);pending.push(link);return {rows:[link]};
+    const previous=pending.find(link=>link.tecnologia_id===params[1]);
+    const link=previous?{...previous,orden:params[2]}:row(params[1],params[2]);
+    pending=pending.filter(item=>item.tecnologia_id!==params[1]);pending.push(link);return {rows:[link]};
    }
    return {rows:[]};
   });
@@ -54,6 +56,7 @@ describe('Project technology HTTP and transaction boundaries',()=>{
  it('lists scoped associations',async()=>{const res=await req('get');contract('get',200,res);expect(res.body).toEqual(stored);expect(query).toHaveBeenCalledWith(expect.stringContaining('p.perfil_id = $1'),[profile,project]);committed();});
  it('returns empty list for existing project',async()=>{stored=[];const res=await req('get');contract('get',200,res);expect(res.body).toEqual([]);});
  it('replaces in requested order with one transaction',async()=>{const res=await req('put').send({technologyIds:[b,a.toUpperCase()]});contract('put',200,res);expect(res.body).toEqual([row(b,0),row(a,1)]);expect(stored).toEqual(res.body);expect(query).toHaveBeenCalledWith(expect.stringContaining('FOR UPDATE'),[profile,project]);committed();});
+ it('preserves existing association metadata when reordering and adding',async()=>{stored=[{...row(a,0),created_at:'2025-01-01T00:00:00Z',future_evidence:'original'}];const res=await req('put').send({technologyIds:[b,a]});contract('put',200,res);expect(res.body[1].created_at).toBe('2025-01-01T00:00:00Z');expect(stored.find(link=>link.tecnologia_id===a).future_evidence).toBe('original');expect(query).toHaveBeenCalledWith(expect.stringContaining('NOT (tecnologia_id = ANY($2::uuid[]))'),[project,[b,a]]);expect(query).toHaveBeenCalledWith(expect.stringContaining('DO UPDATE SET orden = EXCLUDED.orden'),[project,a,1]);});
  it('clears links without deleting catalog',async()=>{const res=await req('put').send({technologyIds:[]});contract('put',200,res);expect(stored).toEqual([]);expect(query.mock.calls.some(([sql])=>sql.startsWith('DELETE FROM public.tecnologias'))).toBe(false);committed();});
  it('repeated PUT preserves logical set',async()=>{for(let i=0;i<2;i++)contract('put',200,await req('put').send({technologyIds:[b,a]}));expect(stored).toEqual([row(b,0),row(a,1)]);});
  it('rolls back after a successful insert followed by FK failure',async()=>{insertFailure=b;contract('put',409,await req('put').send({technologyIds:[a,b]}));expect(stored).toEqual([row(a,0)]);expect(query).toHaveBeenCalledWith(expect.stringContaining('INSERT'),[project,a,0]);rollback();});
