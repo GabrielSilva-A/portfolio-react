@@ -13,7 +13,7 @@ Todas las rutas /api/admin requieren autorización del servidor; toda mutación 
 3. Categorías y tecnologías: unicidad y restricciones de eliminación.
 4. Proyectos: borradores, edición, publicación y orden.
 5. Asociaciones proyecto-tecnología: reemplazo transaccional.
-6. Habilidades.
+6. Experiencias de aprendizaje y aplicación tecnológica.
 7. Experiencia.
 8. Educación.
 9. Redes sociales.
@@ -37,7 +37,7 @@ El cierre funcional de fase 5 no autoriza despliegue público. Mantener pendient
 | 6.3 | Categorías y tecnologías | Cerrada funcionalmente: 389 pruebas, build y validación manual confirmados el 19/12/2026 |
 | 6.4 | Proyectos | Cerrada funcionalmente: 415 pruebas y 10 verificaciones manuales confirmadas ([evidencia](cms-proyectos.md)) |
 | 6.5 | Asociación de tecnologías | Cerrada funcionalmente: 439 pruebas y 11 verificaciones manuales confirmadas ([evidencia](cms-proyecto-tecnologias.md)) |
-| 6.6 | Habilidades | En curso: [reglas de negocio](cms-habilidades.md) |
+| 6.6 | Experiencias de aprendizaje y aplicación tecnológica | En curso: [diseño revisado](cms-habilidades.md) |
 | 6.7 | Experiencia laboral | Pendiente |
 | 6.8 | Educación | Pendiente |
 | 6.9 | Redes sociales | Pendiente |
