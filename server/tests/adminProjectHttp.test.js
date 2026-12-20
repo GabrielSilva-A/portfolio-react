@@ -87,6 +87,7 @@ describe('Project HTTP and transactions',()=>{
  it('handles ambiguous profile',async()=>{profiles.push({id});contract('get',409,await req('get'));rolledBack();});
  it('handles missing project',async()=>{current=null;contract('patch',404,await req('patch','/'+id).send({titulo:'Nuevo'}));rolledBack();});
  it('handles duplicate slug',async()=>{dbError='23505';contract('post',409,await req('post').send(input));rolledBack();});
+ it.each(['23503','23001'])('rejects protected project deletion: %s',async code=>{dbError=code;const res=await req('delete','/'+id).send({});contract('delete',409,res);expect(res.text).not.toContain('private');expect(query).toHaveBeenCalledWith(expect.stringContaining('DELETE'),[profileId,id]);rolledBack();});
  it('hides database errors',async()=>{dbError='unexpected';const res=await req('get');contract('get',500,res);expect(res.text).not.toContain('private');rolledBack();});
  it('normalizes local SQL date',async()=>{current.fecha_inicio=new Date(2026,5,1);const res=await req('get');contract('get',200,res);expect(res.body[0].fecha_inicio).toBe('2026-06-01');});
  it('rejects invalid response boolean and enum',()=>{const schema=spec.components.schemas.AdminProject;expect(()=>check(schema,{...row,publicado:'false'})).toThrow();expect(()=>check(schema,{...row,estado:'Otro'})).toThrow();});
