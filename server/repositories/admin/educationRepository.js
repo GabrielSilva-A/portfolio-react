@@ -1,26 +1,11 @@
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const fields = ['institucion','titulo','descripcion','fecha_inicio','fecha_finalizacion','estado','visible','orden'];
-const required = ['institucion','titulo','fecha_inicio','estado'];
+const { validate, uuid } = require('../../validators/schemas');
 function checkId(id) {
-  if (typeof id !== 'string' || !uuid.test(id)) throw new Error('Invalid ID');
+  if (!uuid(id)) throw new Error('Invalid ID');
 }
 function entries(data, creating = false) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid education data');
-  const keys = Object.keys(data);
-  if (!keys.length || keys.some(k => !fields.includes(k))) throw new Error('Invalid education fields');
-  if (creating && required.some(k => !Object.hasOwn(data,k))) throw new Error('Missing education fields');
-  return keys.map(k => {
-    const v = data[k];
-    let valid;
-    if (k === 'fecha_inicio' || k === 'fecha_finalizacion') valid = (k === 'fecha_finalizacion' && v === null) || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
-    else if (k === 'estado') valid = ['En curso','Finalizado','Interrumpido'].includes(v);
-    else if (k === 'visible') valid = typeof v === 'boolean';
-    else if (k === 'orden') valid = Number.isInteger(v) && v >= 0 && v <= 2147483647;
-    else if (required.includes(k)) valid = typeof v === 'string' && !!v.trim();
-    else valid = v === null || typeof v === 'string';
-    if (!valid) throw new Error('Invalid education field: ' + k);
-    return [k,v];
-  });
+  const details = validate('education', data, {partial: !creating});
+  if (details.length) throw Object.assign(new Error('Invalid education data'), {details});
+  return Object.entries(data);
 }
 function createRepository(poolProvider) {
   if (typeof poolProvider !== 'function') throw new Error('Admin pool provider required');
