@@ -74,3 +74,21 @@ it('accepts a configured profile with empty public lists', async () => {
   vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json(empty)));
   expect(await getPortfolioData()).toEqual(empty);
 });
+
+const publicExperience={technology:'React',necesidad:'Necesidad',aprendizaje:'Aprendizaje',aplicacion:'Aplicación',resultado:null};
+it.each([[],[publicExperience],[{...publicExperience,resultado:'Resultado'}]])('accepts valid public experiences %#',async technologyExperiences=>{
+  const projects=[{...data.projects[0],technologies:['React'],technologyExperiences}];
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({...data,projects})));
+  expect((await getPortfolioData()).projects).toEqual(projects);
+});
+it.each([
+  null, {}, [null], [{...publicExperience,necesidad:null}],
+  [{...publicExperience,aprendizaje:' '}], [{...publicExperience,aplicacion:42}],
+  [{...publicExperience,resultado:42}], [{...publicExperience,technology:'Python'}],
+  [publicExperience,publicExperience],
+  [{technology:'React',necesidad:'N',aprendizaje:'A',aplicacion:'A'}]
+])('rejects invalid public experiences %#',async technologyExperiences=>{
+  const projects=[{...data.projects[0],technologies:['React'],technologyExperiences}];
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({...data,projects})));
+  await expect(getPortfolioData()).rejects.toThrow('incompleta');
+});
