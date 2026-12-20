@@ -9,6 +9,7 @@ const { validateContact, validateBody, validateUuidParam } = require('../middlew
 
 const { createAdminTechnologyExperienceController } = require('../controllers/adminTechnologyExperienceController');
 const { createAdminProjectTechnologyController } = require('../controllers/adminProjectTechnologyController');
+const { createAdminEducationController } = require('../controllers/adminEducationController');
 const { createAdminExperienceController } = require('../controllers/adminExperienceController');
 const { createAdminProjectController } = require('../controllers/adminProjectController');
 const { createAdminCatalogController } = require('../controllers/adminCatalogController');
@@ -17,7 +18,7 @@ const { createAuthController } = require('../controllers/authController');
 const { createCsrfGuard } = require('../middleware/sessionSecurity');
 const { createRequireAdmin } = require('../middleware/requireAdmin');
 const { createAuthRateLimit } = require('../middleware/authRateLimit');
-function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService, technologyExperienceService, experienceService, documentService } = {}) {
+function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService, technologyExperienceService, experienceService, educationService, documentService } = {}) {
 const router = express.Router();
 const auth = createAuthController({ env, service });
 const csrf = createCsrfGuard(env);
@@ -25,6 +26,7 @@ const requireAdmin = createRequireAdmin({ service });
 const profile = createAdminProfileController({ profileService });
 const catalog = createAdminCatalogController({ catalogService });
 const projects = createAdminProjectController({ projectService });
+const education = createAdminEducationController({ educationService });
 const experiences = createAdminExperienceController({ experienceService });
 const projectTechnologies = createAdminProjectTechnologyController({ projectTechnologyService });
 const technologyExperience = createAdminTechnologyExperienceController({ technologyExperienceService });
@@ -78,6 +80,16 @@ router.delete('/admin/experiences/:id', csrf, validateUuidParam('id'), (req, res
   }
   next();
 }, experiences.remove);
+
+router.get('/admin/education', education.list);
+router.post('/admin/education', csrf, validateBody('education'), education.create);
+router.patch('/admin/education/:id', csrf, validateUuidParam('id'), validateBody('education', { partial: true }), education.update);
+router.delete('/admin/education/:id', csrf, validateUuidParam('id'), (req, res, next) => {
+  if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object' || Object.keys(req.body).length !== 0) {
+    return next(Object.assign(new Error('VALIDATION_FAILED'), { code: 'VALIDATION_FAILED' }));
+  }
+  next();
+}, education.remove);
 
 router.get('/portfolio', getPortfolio);
 router.get('/portfolio/documents/:id', createPublicDocumentController({documentService:documentService??createPublicDocumentService({env,storage:createConfiguredStorage({env})})}));
