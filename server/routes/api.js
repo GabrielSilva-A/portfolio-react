@@ -6,6 +6,7 @@ const { validateContact, validateBody, validateUuidParam } = require('../middlew
 
 const { createAdminTechnologyExperienceController } = require('../controllers/adminTechnologyExperienceController');
 const { createAdminProjectTechnologyController } = require('../controllers/adminProjectTechnologyController');
+const { createAdminExperienceController } = require('../controllers/adminExperienceController');
 const { createAdminProjectController } = require('../controllers/adminProjectController');
 const { createAdminCatalogController } = require('../controllers/adminCatalogController');
 const { createAdminProfileController } = require('../controllers/adminProfileController');
@@ -13,7 +14,7 @@ const { createAuthController } = require('../controllers/authController');
 const { createCsrfGuard } = require('../middleware/sessionSecurity');
 const { createRequireAdmin } = require('../middleware/requireAdmin');
 const { createAuthRateLimit } = require('../middleware/authRateLimit');
-function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService, technologyExperienceService } = {}) {
+function createRouter({ env = process.env, service, rateLimitOptions, profileService, catalogService, projectService, projectTechnologyService, technologyExperienceService, experienceService } = {}) {
 const router = express.Router();
 const auth = createAuthController({ env, service });
 const csrf = createCsrfGuard(env);
@@ -21,6 +22,7 @@ const requireAdmin = createRequireAdmin({ service });
 const profile = createAdminProfileController({ profileService });
 const catalog = createAdminCatalogController({ catalogService });
 const projects = createAdminProjectController({ projectService });
+const experiences = createAdminExperienceController({ experienceService });
 const projectTechnologies = createAdminProjectTechnologyController({ projectTechnologyService });
 const technologyExperience = createAdminTechnologyExperienceController({ technologyExperienceService });
 router.post('/auth/login', csrf, createAuthRateLimit(rateLimitOptions), auth.login);
@@ -63,6 +65,16 @@ router.delete(experiencePath, csrf, validateUuidParam('id'), validateUuidParam('
   }
   next();
 }, technologyExperience.remove);
+
+router.get('/admin/experiences', experiences.list);
+router.post('/admin/experiences', csrf, validateBody('experience'), experiences.create);
+router.patch('/admin/experiences/:id', csrf, validateUuidParam('id'), validateBody('experience', { partial: true }), experiences.update);
+router.delete('/admin/experiences/:id', csrf, validateUuidParam('id'), (req, res, next) => {
+  if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object' || Object.keys(req.body).length !== 0) {
+    return next(Object.assign(new Error('VALIDATION_FAILED'), { code: 'VALIDATION_FAILED' }));
+  }
+  next();
+}, experiences.remove);
 
 router.get('/portfolio', getPortfolio);
 router.post('/contact', validateContact, submitContact);
