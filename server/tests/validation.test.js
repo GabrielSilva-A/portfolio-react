@@ -13,7 +13,7 @@ describe('Validation schemas',()=>{
  ['project',{titulo:'Test',slug:'test'}],
  ['skill',{tecnologia_id:id,nivel:'Básico'}],
  ['experience',{organizacion:'Test',puesto:'Dev',fecha_inicio:'2024-02-29'}],
- ['education',{institucion:'Test',titulo:'Test',fecha_inicio:'2025-01-01',estado:'En curso'}],
+ ['education',{tipo:'Otro',precision_inicio:'mes',institucion:'Test',titulo:'Test',fecha_inicio:'2025-01-01',estado:'En curso'}],
  ['socialLink',{plataforma:'Test',url:'https://example.invalid'}],
  ['projectTechnology',{technologyIds:[id]}]
  ])('accepts %s',(entity,data)=>expect(validate(entity,data)).toEqual([]));
