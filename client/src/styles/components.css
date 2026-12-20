@@ -66,3 +66,17 @@
 .tech-list span { background: rgba(255,255,255,0.08); padding: 0.3rem 0.6rem; border-radius: 999px; font-size: 0.78rem; }
 .buttons-row { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
 .contact-links { flex-direction: column; align-items: flex-start; }
+
+.tech-experience-button {
+  font: inherit; font-size: .78rem; padding: .3rem .6rem; border-radius: 999px;
+  border: 1px solid #60a5fa; color: #dbeafe; background: rgba(37,99,235,.18); cursor: pointer;
+}
+.tech-list .tech-experience-button span { padding: 0; background: transparent; }
+.tech-experience-button[aria-expanded="true"] { background: #1d4ed8; color: white; }
+.tech-experience-panel { padding: .9rem; border: 1px solid var(--border-color); border-radius: 12px; overflow-wrap: anywhere; }
+.tech-experience-panel h4 { color: #7dd3fc; margin: 0 0 .75rem; }
+.tech-experience-panel dl { margin: 0; }
+.tech-experience-panel dt { font-weight: 600; margin-top: .65rem; }
+.tech-experience-panel dd { margin: .25rem 0 .65rem; color: var(--muted-text); white-space: pre-wrap; line-height: 1.6; }
+.tech-experience-panel button { font: inherit; font-size: .85rem; color: #dbeafe; background: transparent; border: 1px solid var(--border-color); border-radius: 8px; padding: .4rem .7rem; cursor: pointer; }
+.tech-experience-button:focus-visible, .tech-experience-panel button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
