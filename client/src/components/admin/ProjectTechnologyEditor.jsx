@@ -1,8 +1,10 @@
+import TechnologyExperienceEditor from './TechnologyExperienceEditor';
 import { useEffect, useRef, useState } from 'react';
 import { catalogRequest } from '../../services/adminCatalogApi';
 import { projectTechnologyRequest } from '../../services/adminProjectTechnologyApi';
 
 export default function ProjectTechnologyEditor({ project, onSessionExpired, onSavingChange, onClose }) {
+  const [experience,setExperience] = useState(null);
   const [catalog,setCatalog] = useState([]);
   const [ids,setIds] = useState([]);
   const [saved,setSaved] = useState([]);
@@ -15,7 +17,7 @@ export default function ProjectTechnologyEditor({ project, onSessionExpired, onS
   const lock = useRef(false);
   function handleError(err) {
     if ([401,403].includes(err.status)) onSessionExpired();
-    else setError(err.status===409?'Conflicto de datos. Recargá el catálogo y las asociaciones.':
+    else setError(err.status===409?'Conflicto de datos. Si una asociación tiene una experiencia, eliminá primero esa experiencia explícitamente. Recargá los datos.':
       err.status===422?'Selección inválida. Revisá las tecnologías.':
       'No se pudo confirmar la operación. Recargá los datos.');
   }
@@ -54,9 +56,10 @@ export default function ProjectTechnologyEditor({ project, onSessionExpired, onS
     } catch(err) {handleError(err);if(err.status!==422)setReady(false);}
     finally {lock.current=false;setSaving(false);onSavingChange(false);}
   }
+  if(experience) return <TechnologyExperienceEditor key={experience.id} project={project} technology={experience} onSessionExpired={onSessionExpired} onSavingChange={onSavingChange} onClose={()=>setExperience(null)}/>;
   return <section className="cms-card">
     <h2>Tecnologías — {project.titulo}</h2>
-    <p>Seleccioná hasta 100 tecnologías del catálogo y ordenalas. Guardar asociaciones no modifica los datos del proyecto.</p>
+    <p>Seleccioná hasta 100 tecnologías del catálogo y ordenalas. Guardar asociaciones no modifica los datos del proyecto. Guardá los cambios antes de editar una experiencia.</p>
     {loading&&<p role="status">Cargando tecnologías…</p>}
     {error&&<p role="alert" className="cms-error">{error}</p>}
     {success&&<p role="status" className="cms-success">{success}</p>}
@@ -71,6 +74,7 @@ export default function ProjectTechnologyEditor({ project, onSessionExpired, onS
     <ol className="cms-technology-order">{ids.map((id,index)=><li key={id}>{catalog.find(item=>item.id===id)?.nombre??id}
       <div className="cms-actions"><button type="button" disabled={disabled||index===0} onClick={()=>move(index,-1)}>Subir</button>
       <button type="button" disabled={disabled||index===ids.length-1} onClick={()=>move(index,1)}>Bajar</button>
+      <button type="button" disabled={disabled||dirty||!saved.includes(id)} onClick={()=>setExperience({id,nombre:catalog.find(item=>item.id===id)?.nombre??id})}>Experiencia</button>
       <button type="button" className="cms-danger" disabled={disabled} onClick={()=>setIds(previous=>previous.filter(value=>value!==id))}>Quitar</button></div></li>)}</ol>
     <button type="button" className="btn btn-primary" disabled={disabled||!dirty} onClick={save}>{saving?'Guardando…':'Guardar asociaciones'}</button>
   </section>;
