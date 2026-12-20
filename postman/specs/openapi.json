@@ -17,7 +17,7 @@
       "get": {
         "operationId": "getPortfolio",
         "summary": "Consultar portfolio público",
-        "description": "Devuelve datos estáticos o persistidos según configuración. En PostgreSQL solo incluye proyectos publicados y registros visibles; las listas pueden estar vacías.",
+        "description": "Devuelve datos estáticos o persistidos según configuración. En PostgreSQL solo incluye proyectos publicados y registros visibles; las listas pueden estar vacías. El campo opcional technologyExperiences contiene únicamente relatos visibles de tecnologías asociadas a proyectos publicados, ordenados como las asociaciones; technology coincide con el nombre en technologies. Puede omitirse en la fuente estática; sin relatos se devuelve un array vacío en PostgreSQL.",
         "responses": {
           "200": {
             "description": "Portfolio público",
@@ -3979,6 +3979,663 @@
         },
         "description": "Reemplazo transaccional completo, incluido array vacío. No crea ni elimina tecnologías del catálogo. Ante conflicto se conserva el conjunto anterior."
       }
+    },
+    "/api/admin/projects/{id}/technologies/{technologyId}/experience": {
+      "get": {
+        "operationId": "getAdminTechnologyExperience",
+        "summary": "Consultar experiencia tecnológica",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Experiencia encontrada",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTechnologyExperience"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticación requerida",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido o protección CSRF",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Perfil, proyecto o asociación inexistente; en GET y DELETE también experiencia inexistente",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Perfil ambiguo o conflicto de integridad/concurrencia",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "UUID inválido o campos inválidos/no permitidos",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Consulta una experiencia de una asociación existente del perfil único, incluso si es borrador. Si no existe experiencia devuelve 404.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "technologyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "replaceAdminTechnologyExperience",
+        "summary": "Guardar experiencia tecnológica",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Experiencia guardada",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTechnologyExperience"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido o tipo de contenido incorrecto",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticación requerida",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido o protección CSRF",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Perfil, proyecto o asociación inexistente; en GET y DELETE también experiencia inexistente",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Perfil ambiguo o conflicto de integridad/concurrencia",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Solicitud demasiado grande",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "UUID inválido o campos inválidos/no permitidos",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Portfolio-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "technologyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TechnologyExperienceReplace"
+              },
+              "example": {
+                "necesidad": "Automatizar una tarea",
+                "aprendizaje": "Estudio y práctica",
+                "aplicacion": "Implementación de una solución",
+                "resultado": null,
+                "visible": false
+              }
+            }
+          }
+        },
+        "description": "Crea o reemplaza completamente una experiencia de una asociación existente. Todos los campos son obligatorios, textos anulables en borrador. Publicar requiere necesidad, aprendizaje y aplicación no blancos. No crea asociaciones ni modifica catálogo u orden. Última escritura confirmada prevalece; sin reintentos automáticos."
+      },
+      "delete": {
+        "operationId": "deleteAdminTechnologyExperience",
+        "summary": "Eliminar experiencia tecnológica",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado sin contenido",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido o tipo de contenido incorrecto",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticación requerida",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido o protección CSRF",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Perfil, proyecto o asociación inexistente; en GET y DELETE también experiencia inexistente",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Perfil ambiguo o conflicto de integridad/concurrencia",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Solicitud demasiado grande",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "UUID inválido o campos inválidos/no permitidos",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Portfolio-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "technologyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Elimina explícitamente la experiencia, sin eliminar la asociación ni la tecnología. Requiere cuerpo JSON vacío. Si no existe devuelve 404.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4068,6 +4725,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "technologyExperiences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTechnologyExperience"
             }
           }
         },
@@ -5061,6 +5724,187 @@
             "description": "UUID únicos sin distinguir mayúsculas de minúsculas; el orden del array determina el orden persistido desde cero. [] elimina todas las asociaciones."
           }
         }
+      },
+      "TechnologyExperienceReplace": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "necesidad": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "aprendizaje": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "aplicacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "resultado": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "necesidad",
+          "aprendizaje",
+          "aplicacion",
+          "resultado",
+          "visible"
+        ],
+        "if": {
+          "properties": {
+            "visible": {
+              "const": true
+            }
+          },
+          "required": [
+            "visible"
+          ]
+        },
+        "then": {
+          "properties": {
+            "necesidad": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "aprendizaje": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "aplicacion": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      },
+      "AdminTechnologyExperience": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "proyecto_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tecnologia_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "necesidad": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "aprendizaje": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "aplicacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "resultado": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "proyecto_id",
+          "tecnologia_id",
+          "necesidad",
+          "aprendizaje",
+          "aplicacion",
+          "resultado",
+          "visible",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PublicTechnologyExperience": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "technology": {
+            "type": "string"
+          },
+          "necesidad": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "\\S"
+          },
+          "aprendizaje": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "\\S"
+          },
+          "aplicacion": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "\\S"
+          },
+          "resultado": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          }
+        },
+        "required": [
+          "technology",
+          "necesidad",
+          "aprendizaje",
+          "aplicacion",
+          "resultado"
+        ]
       }
     },
     "securitySchemes": {
