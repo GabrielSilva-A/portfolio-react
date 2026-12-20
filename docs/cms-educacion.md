@@ -111,7 +111,7 @@ Usuario aprueba Proxy Express. GET /api/portfolio/documents/{id}, UUID canonico,
 
 ### 6.8.3f — Diseño de RLS de Storage (pendiente de aplicación)
 
-Inspección remota de solo lectura: cero buckets, cero objetos, cero políticas en storage, RLS activo en storage.objects y disponible storage.allow_any_operation(text[]). Referencia: https://supabase.com/docs/guides/storage/security/access-control. Changelog revisado: no se utilizarán URLs firmadas.
+Inspección remota de solo lectura: cero buckets, cero objetos, cero políticas en storage, RLS activo en storage.objects y disponible storage.allow_any_operation(text[]). Referencia: https://supabase.com/docs/guides/storage/security/access-control. No se utilizarán URLs firmadas. La revisión del changelog no quedó acreditada.
 
 Política propuesta (plantilla, no ejecutar hasta crear y verificar la identidad técnica y sustituir el marcador UUID):
 
@@ -131,3 +131,13 @@ USING (
 Bucket privado, límite 5000000 bytes, MIME image/jpeg, image/png, image/webp. Crear mediante API/dashboard Storage, no insertar objetos mediante SQL. No conceder INSERT, UPDATE, DELETE ni políticas generales. La identidad lectora no es el administrador CMS. La política no verifica publicación: Express verifica perfil, estado y visibilidad; un token técnico comprometido puede leer rutas conocidas del bucket incluso ocultas. No exponer credenciales. Revisar políticas permisivas adicionales antes de habilitar.
 
 Pruebas reales pendientes con objeto ficticio: lectura técnica autorizada; denegar lectura anónima, otro usuario y administrador CMS; denegar listado, escritura, borrado, firma de URL y acceso a otro bucket; comprobar URL pública inaccesible. No confundir listado vacío con acceso concedido. Limpiar fixture por vía administrativa. Mantener STORAGE_ENABLED=NO y PORTFOLIO_SOURCE=static hasta autorización. Descarga explícita en interfaz pública aplazada. No se ha aplicado DDL ni creado identidad/bucket. El proveedor actual reautentica por contraseña al vencer el token; evaluar límites de Auth y renovación antes de producción.
+
+### 6.8.3f — Evidencias de infraestructura y lectura real
+
+Bucket privado portfolio-documentos creado por el operador; límite efectivo 5242880 bytes (5 MiB), backend más restrictivo 5000000 bytes; MIME JPEG/PNG/WebP. Identidad técnica confirmada, no anónima, distinta de ADMIN_USER_ID; cinco comprobaciones locales de configuración correctas. Política portfolio_document_reader aplicada remotamente y verificada en pg_policies: SELECT TO authenticated, bucket y UUID técnico específicos, operaciones object.get_authenticated_info y object.get_authenticated. Sin otras políticas en storage.objects. No incluir credenciales en el repositorio.
+
+Operador confirma autenticación real mediante storageReaderToken. Pruebas SDK con prueba.png: lectura técnica correcta, lectura anónima rechazada, listado vacío o rechazado, URL firmada rechazada, subida y modificación con error, eliminación sin efecto (0 objetos y lectura posterior correcta). Administrador autenticado correcto: lectura rechazada con 404. Los errores booleanos de las pruebas SDK no distinguen todos los motivos de fallo; no se registraron códigos salvo el 404 administrativo. CMS real: lector rechazado y administrador admitido.
+
+Adaptador configurado real con activación temporal en copia del entorno y ruta UUID/UUID.png: Buffer correcto, MIME image/png, 2718043 bytes, SHA-256 7157dc9796392bc45726ac2629df28b99aa41bdd7de306b960106bd3597a89d7; STORAGE_ENABLED=NO global confirmado. Digest calculado, no comparado con original. Operador eliminó imágenes ficticias; inspección remota posterior confirma únicamente .emptyFolderPlaceholder residual, conservado. Política y bucket privado vigentes.
+
+Pendientes: regresión local final, comparación digest original, prueba explícita endpoint público Storage y aislamiento frente a otro bucket (no crear recursos solo para esta prueba sin aprobación), revisión de changelog no acreditada antes del DDL, renovación de sesión y límites Auth, integración completa con metadatos y endpoint público, identidad escritora separada. No aplicar migraciones remotas 007/008/009 ni activar fuente pública en esta etapa. Cierre de evidencias de lectura, no certificación integral de seguridad ni habilitación productiva.
