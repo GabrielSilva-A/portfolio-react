@@ -123,4 +123,41 @@ describe('Experience HTTP and transactions',()=>{
  it('hides database errors',async()=>{dbError='unexpected';const res=await req('get');contract('get',500,res);expect(res.text).not.toContain('private');rolledBack();});
  it('normalizes local SQL date',async()=>{current.fecha_inicio=new Date(2026,5,1);const res=await req('get');contract('get',200,res);expect(res.body[0].fecha_inicio).toBe('2026-06-01');});
  it('rejects invalid response boolean and private profile id',()=>{const schema=spec.components.schemas.AdminExperience;expect(()=>check(schema,{...row,visible:'false'})).toThrow();expect(()=>check(schema,{...row,perfil_id:profileId})).toThrow();});
+
+ it('accepts explicit annual precision',async()=>{
+  const res=await req('post').send({...input,precision_inicio:'anio',visible_trayectoria:false});
+  contract('post',201,res);expect(res.body).toMatchObject({precision_inicio:'anio',visible_trayectoria:false});committed();
+ });
+ it('defaults legacy creation to monthly precision',async()=>{
+  const res=await req('post').send({...input,fecha_inicio:'2025-03-15'});
+  contract('post',201,res);expect(res.body).toMatchObject({fecha_inicio:'2025-03-15',precision_inicio:'mes',precision_finalizacion:null,visible_trayectoria:true});committed();
+ });
+ it.each([{precision_inicio:'anio'},{fecha_inicio:'2025-03-15',precision_inicio:'mes'},{fecha_inicio:'2025-03-01',precision_inicio:'anio'},{fecha_finalizacion:null,precision_finalizacion:'mes'},{fecha_finalizacion:'2025-12-01',precision_finalizacion:null}])('rejects incompatible explicit precision %#',async patch=>{
+  contract('patch',422,await req('patch','/'+id).send(patch));expect(query.mock.calls.some(([sql])=>sql.startsWith('UPDATE'))).toBe(false);
+ });
+ it.each([{descripcion:'Nueva'},{...input,fecha_finalizacion:null,visible:false,orden:0}])('preserves existing precision on legacy patch %#',async patch=>{
+  Object.assign(current,{precision_inicio:'anio',precision_finalizacion:null,visible_trayectoria:false});
+  const res=await req('patch','/'+id).send(patch);contract('patch',200,res);
+  expect(res.body).toMatchObject({precision_inicio:'anio',visible_trayectoria:false});committed();
+ });
+ it('assigns monthly precision to changed legacy date',async()=>{
+  Object.assign(current,{precision_inicio:'anio',precision_finalizacion:null,visible_trayectoria:true});
+  const res=await req('patch','/'+id).send({fecha_inicio:'2025-03-15'});
+  contract('patch',200,res);expect(res.body).toMatchObject({fecha_inicio:'2025-03-15',precision_inicio:'mes'});committed();
+ });
+ it('clears end precision with legacy end date',async()=>{
+  Object.assign(current,{precision_inicio:'mes',fecha_finalizacion:'2025-12-01',precision_finalizacion:'mes',visible_trayectoria:true});
+  const res=await req('patch','/'+id).send({fecha_finalizacion:null});
+  contract('patch',200,res);expect(res.body).toMatchObject({fecha_finalizacion:null,precision_finalizacion:null});committed();
+ });
+ it('changes general visibility independently',async()=>{
+  Object.assign(current,{precision_inicio:'mes',precision_finalizacion:null,visible_trayectoria:false});
+  const res=await req('patch','/'+id).send({visible:true});
+  contract('patch',200,res);expect(res.body).toMatchObject({visible:true,visible_trayectoria:false});committed();
+ });
+ it('rejects disjoint merged intervals',async()=>{
+  Object.assign(current,{precision_inicio:'anio',fecha_finalizacion:'2025-12-01',precision_finalizacion:'mes',visible_trayectoria:true});
+  contract('patch',422,await req('patch','/'+id).send({fecha_inicio:'2026-01-01',precision_inicio:'anio'}));
+  expect(query.mock.calls.some(([sql])=>sql.startsWith('UPDATE'))).toBe(false);
+ });
 });
