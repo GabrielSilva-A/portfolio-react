@@ -61,7 +61,7 @@ function educationPeriodErrors(data,{canonical=true}={}){
  }
  return errors;
 }
-function experiencePeriodErrors(data,{canonical=true,partial=false}={}){
+function experiencePeriodErrors(data,{canonical=true,deferPeriod=false}={}){
  const errors=[];
  for(const [field,precision] of [['fecha_inicio','precision_inicio'],['fecha_finalizacion','precision_finalizacion']]){
   if(!Object.hasOwn(data,precision))continue;
@@ -69,13 +69,13 @@ function experiencePeriodErrors(data,{canonical=true,partial=false}={}){
   const v=data[field],p=data[precision];
   if((v===null)!==(p===null)|| (v!==null && canonical && (v.slice(8)!=='01'||(p==='anio'&&v.slice(5,7)!=='01'))))errors.push({field,message:'Fecha y precisión incompatibles.'});
  }
- if(!partial && !errors.length && data.fecha_inicio && data.fecha_finalizacion){
+ if(!deferPeriod && !errors.length && data.fecha_inicio && data.fecha_finalizacion){
   const explicit=Object.hasOwn(data,'precision_inicio')||Object.hasOwn(data,'precision_finalizacion');
   if(explicit ? monthBounds(data.fecha_finalizacion,data.precision_finalizacion||'mes')[1]<=monthBounds(data.fecha_inicio,data.precision_inicio||'mes')[0] : data.fecha_finalizacion<data.fecha_inicio)errors.push({field:'fecha_finalizacion',message:'Período incompatible con el inicio.'});
  }
  return errors;
 }
-function validate(entity,data,{partial=false,canonical=true}={}) {
+function validate(entity,data,{partial=false,canonical=true,deferPeriod=false}={}) {
  if(!Object.hasOwn(schemas,entity)) throw new Error('Unknown validation schema');
  const [rules,requiredFields]=schemas[entity];
  const errors=[];
@@ -89,7 +89,7 @@ function validate(entity,data,{partial=false,canonical=true}={}) {
  if(!partial) for(const key of requiredFields) if(!Object.hasOwn(data,key)) errors.push({field:key,message:'Campo obligatorio.'});
  if(!errors.length) {
    if(entity==='education') errors.push(...educationPeriodErrors(data,{canonical}));
-   if(entity==='experience') errors.push(...experiencePeriodErrors(data,{canonical,partial}));
+   if(entity==='experience') errors.push(...experiencePeriodErrors(data,{canonical,deferPeriod}));
    if(entity!=='education' && entity!=='experience' && data.fecha_finalizacion && ((Object.hasOwn(data,'fecha_inicio') && (!data.fecha_inicio || data.fecha_finalizacion<data.fecha_inicio)) || (!partial && !data.fecha_inicio))) errors.push({field:'fecha_finalizacion',message:'Fecha incompatible con el inicio.'});
    if(entity==='technologyExperience' && data.visible===true) for(const key of ['necesidad','aprendizaje','aplicacion']) if(!data[key]?.trim()) errors.push({field:key,message:'Obligatorio para publicar.'});
    if(entity==='project' && data.publicado===true && (!partial || Object.hasOwn(data,'descripcion_corta')) && !data.descripcion_corta?.trim()) errors.push({field:'descripcion_corta',message:'Obligatoria para publicar.'});
