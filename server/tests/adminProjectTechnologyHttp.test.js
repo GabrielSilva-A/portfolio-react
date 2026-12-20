@@ -16,9 +16,9 @@ const path='/api/admin/projects/{id}/technologies';
 const fail=code=>Object.assign(new Error('private'),{code});
 const row=(id,orden)=>({proyecto_id:project,tecnologia_id:id,orden,created_at:'2026-01-01T00:00:00Z',updated_at:'2026-01-01T00:00:00Z'});
 describe('Project technology HTTP and transaction boundaries',()=>{
- let query,connect,release,app,profiles,exists,stored,pending,insertFailure,lockFailure;
+ let query,connect,release,app,profiles,exists,stored,pending,insertFailure,lockFailure,deleteFailure;
  beforeEach(()=>{
-  profiles=[{id:profile}];exists=true;stored=[row(a,0)];pending=null;insertFailure=null;lockFailure=null;
+  profiles=[{id:profile}];exists=true;stored=[row(a,0)];pending=null;insertFailure=null;lockFailure=null;deleteFailure=null;
   query=vi.fn(async(sql,params)=>{
    if(sql.startsWith('BEGIN'))pending=[...stored];
    else if(sql==='COMMIT'){stored=pending;pending=null;}
@@ -27,7 +27,7 @@ describe('Project technology HTTP and transaction boundaries',()=>{
    else if(sql.includes('FROM public.perfiles'))return {rows:profiles};
    else if(sql.startsWith('SELECT')&&sql.includes('FROM public.proyecto_tecnologia'))return {rows:[...pending].sort((x,y)=>x.orden-y.orden)};
    else if(sql.startsWith('SELECT')&&sql.includes('FROM public.proyectos'))return {rows:exists?[{id:project}]:[]};
-   else if(sql.startsWith('DELETE FROM public.proyecto_tecnologia'))pending=pending.filter(link=>params[1].includes(link.tecnologia_id));
+   else if(sql.startsWith('DELETE FROM public.proyecto_tecnologia')){if(deleteFailure)throw fail(deleteFailure);pending=pending.filter(link=>params[1].includes(link.tecnologia_id));}
    else if(sql.startsWith('INSERT INTO public.proyecto_tecnologia')){
     if(params[1]===insertFailure)throw fail('23503');
     const previous=pending.find(link=>link.tecnologia_id===params[1]);
@@ -58,6 +58,7 @@ describe('Project technology HTTP and transaction boundaries',()=>{
  it('replaces in requested order with one transaction',async()=>{const res=await req('put').send({technologyIds:[b,a.toUpperCase()]});contract('put',200,res);expect(res.body).toEqual([row(b,0),row(a,1)]);expect(stored).toEqual(res.body);expect(query).toHaveBeenCalledWith(expect.stringContaining('FOR UPDATE'),[profile,project]);committed();});
  it('preserves existing association metadata when reordering and adding',async()=>{stored=[{...row(a,0),created_at:'2025-01-01T00:00:00Z',future_evidence:'original'}];const res=await req('put').send({technologyIds:[b,a]});contract('put',200,res);expect(res.body[1].created_at).toBe('2025-01-01T00:00:00Z');expect(stored.find(link=>link.tecnologia_id===a).future_evidence).toBe('original');expect(query).toHaveBeenCalledWith(expect.stringContaining('NOT (tecnologia_id = ANY($2::uuid[]))'),[project,[b,a]]);expect(query).toHaveBeenCalledWith(expect.stringContaining('DO UPDATE SET orden = EXCLUDED.orden'),[project,a,1]);});
  it('clears links without deleting catalog',async()=>{const res=await req('put').send({technologyIds:[]});contract('put',200,res);expect(stored).toEqual([]);expect(query.mock.calls.some(([sql])=>sql.startsWith('DELETE FROM public.tecnologias'))).toBe(false);committed();});
+ it.each(['23503','23001'])('rejects protected association removal: %s',async code=>{deleteFailure=code;const res=await req('put').send({technologyIds:[]});contract('put',409,res);expect(res.text).not.toContain('private');expect(stored).toEqual([row(a,0)]);expect(query).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM public.proyecto_tecnologia'),[project,[]]);rollback();});
  it('repeated PUT preserves logical set',async()=>{for(let i=0;i<2;i++)contract('put',200,await req('put').send({technologyIds:[b,a]}));expect(stored).toEqual([row(b,0),row(a,1)]);});
  it('rolls back after a successful insert followed by FK failure',async()=>{insertFailure=b;contract('put',409,await req('put').send({technologyIds:[a,b]}));expect(stored).toEqual([row(a,0)]);expect(query).toHaveBeenCalledWith(expect.stringContaining('INSERT'),[project,a,0]);rollback();});
  it.each(['get','put'])('rejects missing or foreign project: %s',async method=>{exists=false;let call=req(method);if(method==='put')call=call.send({technologyIds:[b]});contract(method,404,await call);rollback();expect(stored).toEqual([row(a,0)]);});
