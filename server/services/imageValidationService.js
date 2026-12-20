@@ -22,7 +22,7 @@ function validDimensions(width, height) {
     width * height <= MAX_PIXELS;
 }
 
-async function processDocumentImage(buffer, declaredMime) {
+async function decodeDocumentImage(buffer, declaredMime) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0 || buffer.length > MAX_BYTES) throw invalid();
   const format = signature(buffer);
   if (!format || declaredMime !== formats[format]) throw invalid();
@@ -43,4 +43,22 @@ async function processDocumentImage(buffer, declaredMime) {
   }
 }
 
-module.exports = { processDocumentImage, MAX_BYTES, MAX_DIMENSION, MAX_PIXELS };
+const MAX_CONCURRENT = 2;
+
+function createImageProcessor(decode = decodeDocumentImage) {
+  let active = 0;
+  return async function processDocumentImage(buffer, declaredMime) {
+    if (active >= MAX_CONCURRENT) {
+      throw Object.assign(new Error('Image processor busy'), { code: 'IMAGE_PROCESSOR_BUSY' });
+    }
+    active++;
+    try {
+      return await decode(buffer, declaredMime);
+    } finally {
+      active--;
+    }
+  };
+}
+
+const processDocumentImage = createImageProcessor();
+module.exports = { processDocumentImage, createImageProcessor, MAX_BYTES, MAX_DIMENSION, MAX_PIXELS, MAX_CONCURRENT };
