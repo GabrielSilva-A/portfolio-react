@@ -5589,6 +5589,828 @@
           }
         }
       }
+    },
+    "/api/admin/education": {
+      "get": {
+        "operationId": "listAdminEducationList",
+        "summary": "Listar formaciones",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminEducation"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticación requerida",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido o protección CSRF",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Perfil inexistente o formación inexistente dentro del perfil",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Perfil ambiguo o conflicto de integridad/concurrencia",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Listar formación del perfil único, incluidas ocultas, por orden e id."
+      },
+      "post": {
+        "operationId": "createAdminEducation",
+        "summary": "Crear formación",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Recurso guardado",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEducation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido o tipo de contenido incorrecto",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticación requerida",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido o protección CSRF",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Perfil inexistente o formación inexistente dentro del perfil",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Perfil ambiguo o conflicto de integridad/concurrencia",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Solicitud demasiado grande",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Campos inválidos o no permitidos",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Portfolio-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Máximo 256 KiB de JSON. No admite identificadores ni fechas de auditoría.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EducationCreate"
+              }
+            }
+          }
+        },
+        "description": "Crear formación oculta por defecto. Fechas calendario válidas, nuevas fechas con día 01 y enero para anio. Validar intervalos de precisión; En curso exige fin nulo. Finalizado e Interrumpido admiten fin desconocido. No acepta perfil_id."
+      }
+    },
+    "/api/admin/education/{id}": {
+      "patch": {
+        "operationId": "updateAdminEducation",
+        "summary": "Editar formación",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recurso guardado",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEducation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido o tipo de contenido incorrecto",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticación requerida",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido o protección CSRF",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Perfil inexistente o formación inexistente dentro del perfil",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Perfil ambiguo o conflicto de integridad/concurrencia",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Solicitud demasiado grande",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Campos inválidos o no permitidos",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Portfolio-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Máximo 256 KiB de JSON. No admite identificadores ni fechas de auditoría.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EducationPatch"
+              }
+            }
+          }
+        },
+        "description": "Editar campos permitidos; fechas y precisiones se modifican en parejas. Validar estado fusionado dentro de transacción, conservar fechas históricas omitidas y comprobar intervalos de precisión."
+      },
+      "delete": {
+        "operationId": "deleteAdminEducation",
+        "summary": "Eliminar formación",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado sin contenido",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido o tipo de contenido incorrecto",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticación requerida",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso prohibido o protección CSRF",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Perfil inexistente o formación inexistente dentro del perfil",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Perfil ambiguo o conflicto de integridad/concurrencia",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Solicitud demasiado grande",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "UUID inválido",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo interno",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Portfolio-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Eliminar formación del perfil; 409 si existen documentos asociados. Sin cascada. Requiere JSON vacío ({}) y cabeceras CSRF.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7022,6 +7844,593 @@
           "fecha_finalizacion",
           "visible",
           "orden",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "EducationCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$",
+            "default": null
+          },
+          "fecha_inicio": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "fecha_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "default": null
+          },
+          "visible": {
+            "type": "boolean",
+            "default": false
+          },
+          "orden": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 0
+          },
+          "institucion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000]*$"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000]*$"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Carrera universitaria",
+              "Carrera terciaria",
+              "Curso",
+              "Certificación",
+              "Capacitación",
+              "Otro"
+            ]
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "En curso",
+              "Finalizado",
+              "Interrumpido"
+            ]
+          },
+          "precision_inicio": {
+            "type": "string",
+            "enum": [
+              "anio",
+              "mes"
+            ]
+          },
+          "precision_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "anio",
+              "mes",
+              null
+            ],
+            "default": null
+          },
+          "visible_trayectoria": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "institucion",
+          "titulo",
+          "tipo",
+          "estado",
+          "fecha_inicio",
+          "precision_inicio"
+        ],
+        "dependentRequired": {
+          "fecha_inicio": [
+            "precision_inicio"
+          ],
+          "precision_inicio": [
+            "fecha_inicio"
+          ],
+          "fecha_finalizacion": [
+            "precision_finalizacion"
+          ],
+          "precision_finalizacion": [
+            "fecha_finalizacion"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "const": "En curso"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "null"
+                },
+                "precision_finalizacion": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fecha_finalizacion"
+              ],
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "precision_finalizacion": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "precision_finalizacion": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fecha_inicio",
+                "precision_inicio"
+              ],
+              "properties": {
+                "precision_inicio": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_inicio": {
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "fecha_inicio",
+                  "precision_inicio"
+                ],
+                "properties": {
+                  "precision_inicio": {
+                    "const": "mes"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "fecha_inicio": {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fecha_finalizacion",
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "fecha_finalizacion",
+                  "precision_finalizacion"
+                ],
+                "properties": {
+                  "precision_finalizacion": {
+                    "const": "mes"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "fecha_finalizacion": {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "EducationPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "fecha_inicio": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "fecha_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "orden": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "institucion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000]*$"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000]*$"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Carrera universitaria",
+              "Carrera terciaria",
+              "Curso",
+              "Certificación",
+              "Capacitación",
+              "Otro"
+            ]
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "En curso",
+              "Finalizado",
+              "Interrumpido"
+            ]
+          },
+          "precision_inicio": {
+            "type": "string",
+            "enum": [
+              "anio",
+              "mes"
+            ]
+          },
+          "precision_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "anio",
+              "mes",
+              null
+            ]
+          },
+          "visible_trayectoria": {
+            "type": "boolean"
+          }
+        },
+        "minProperties": 1,
+        "dependentRequired": {
+          "fecha_inicio": [
+            "precision_inicio"
+          ],
+          "precision_inicio": [
+            "fecha_inicio"
+          ],
+          "fecha_finalizacion": [
+            "precision_finalizacion"
+          ],
+          "precision_finalizacion": [
+            "fecha_finalizacion"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "estado"
+              ],
+              "properties": {
+                "estado": {
+                  "const": "En curso"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "null"
+                },
+                "precision_finalizacion": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fecha_finalizacion"
+              ],
+              "properties": {
+                "fecha_finalizacion": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "precision_finalizacion": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "precision_finalizacion": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fecha_inicio",
+                "precision_inicio"
+              ],
+              "properties": {
+                "precision_inicio": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_inicio": {
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "fecha_inicio",
+                  "precision_inicio"
+                ],
+                "properties": {
+                  "precision_inicio": {
+                    "const": "mes"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "fecha_inicio": {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "fecha_finalizacion",
+                "precision_finalizacion"
+              ],
+              "properties": {
+                "precision_finalizacion": {
+                  "const": "anio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fecha_finalizacion": {
+                  "pattern": "^[0-9]{4}-01-01$"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "fecha_finalizacion",
+                  "precision_finalizacion"
+                ],
+                "properties": {
+                  "precision_finalizacion": {
+                    "const": "mes"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "fecha_finalizacion": {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "AdminEducation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "pattern": "^[^\\u0000]*$"
+          },
+          "fecha_inicio": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "fecha_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "orden": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "institucion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000]*$"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000]*$"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Carrera universitaria",
+              "Carrera terciaria",
+              "Curso",
+              "Certificación",
+              "Capacitación",
+              "Otro"
+            ]
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "En curso",
+              "Finalizado",
+              "Interrumpido"
+            ]
+          },
+          "precision_inicio": {
+            "type": "string",
+            "enum": [
+              "anio",
+              "mes"
+            ]
+          },
+          "precision_finalizacion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "anio",
+              "mes",
+              null
+            ]
+          },
+          "visible_trayectoria": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "descripcion",
+          "fecha_inicio",
+          "fecha_finalizacion",
+          "visible",
+          "orden",
+          "institucion",
+          "titulo",
+          "tipo",
+          "estado",
+          "precision_inicio",
+          "precision_finalizacion",
+          "visible_trayectoria",
           "created_at",
           "updated_at"
         ]
