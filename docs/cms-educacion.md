@@ -196,3 +196,10 @@ Regresión local confirmada en a0250f8: 768/768 pruebas, 51 archivos, 22 scripts
 - Regresión final: 862/862 pruebas, 54 archivos, 24 scripts, typecheck correcto, build 236 ms, cero vulnerabilidades de producción, árbol limpio.
 - Pendiente: serialización de reservas y bloqueo por documento en el servicio, evidencia de Storage antes de confirmar carga o liberar cupo, adaptador escritor y pruebas de concurrencia del flujo completo. No se realizaron operaciones remotas ni se aplicaron migraciones 007–009. Postman CLI no ejecutado.
 - Siguiente bloque: 6.8.6b, adaptador de escritura en Storage.
+
+### Cierre local 6.8.6b — Adaptador escritor
+
+- `documentStorageWriter.js`: carga binaria POST sin upsert, eliminación DELETE de una ruta, validación de ruta canónica, tamaño y MIME/extensión, token inyectado, cancelación y rechazo de redirecciones. Sin reintentos explícitos. El reconocimiento HTTP no constituye prueba de integridad ni ausencia.
+- Evidencia confirmada sobre `cc8bbd4`: 21/21 pruebas unitarias, 6/6 integración HTTP loopback (bytes, eliminación, desconexión, cancelación tras recepción, redirección, 404). Regresión 889/889, 56 archivos, 24 scripts, typecheck correcto, build 174 ms, auditoría de producción cero vulnerabilidades, árbol limpio.
+- Pendientes antes de habilitar escritura real: credenciales técnicas separadas, políticas RLS, comprobación HTTPS y permisos reales, verificación de integridad y ausencia, coordinación con bloqueos y tratamiento de resultados inciertos. No se modificó Storage remoto ni se instalaron dependencias. Postman CLI no ejecutado.
+- Siguiente bloque: 6.8.6c, servicio de carga y verificación.
