@@ -39,3 +39,44 @@ describe('Education document repository',()=>{
  it('rejects invalid scope before SQL',async()=>{const {repo,query}=setup();await expect(repo.listDocuments('bad',education)).rejects.toThrow();await expect(repo.getDocument(profile,'bad',id)).rejects.toThrow();await expect(repo.getDocument(profile,education,'bad')).rejects.toThrow();expect(query).not.toHaveBeenCalled();});
  it('propagates unique conflicts without retry',async()=>{const {repo,query}=setup();const error=Object.assign(new Error('conflict'),{code:'23505'});query.mockRejectedValueOnce(error);await expect(repo.reserveDocument(profile,education,reservation)).rejects.toBe(error);expect(query).toHaveBeenCalledTimes(1);});
 });
+
+describe('Conditional document lifecycle persistence',()=>{
+ const loading={estado:'CARGA_PENDIENTE',operacion_pendiente:'CARGA'};
+ const available={estado:'DISPONIBLE',operacion_pendiente:null};
+ it('compares state and nullable intent when confirming upload',async()=>{
+  const {repo,query}=setup();
+  expect(await repo.transitionDocument(profile,education,id,loading,available)).toEqual(row);
+  const [sql,params]=query.mock.calls[0];
+  expect(params).toEqual([profile,education,id,loading.estado,loading.operacion_pendiente,available.estado,null]);
+  expect(sql).toMatch(/perfil_id\s*=\s*\$1/i);
+  expect(sql).toMatch(/educacion_id\s*=\s*\$2/i);
+  expect(sql).toMatch(/d\.id\s*=\s*\$3/i);
+  expect(sql).toMatch(/d\.estado\s*=\s*\$4/i);
+  expect(sql).toMatch(/operacion_pendiente IS NOT DISTINCT FROM \$5/i);
+  expect(sql).toMatch(/visible\s*=\s*false/i);
+ });
+ it('hides available document before deletion',async()=>{
+  const {repo,query}=setup();
+  await repo.transitionDocument(profile,education,id,available,{estado:'ELIMINACION_PENDIENTE',operacion_pendiente:'ELIMINACION'});
+  expect(query.mock.calls[0][1]).toEqual([profile,education,id,'DISPONIBLE',null,'ELIMINACION_PENDIENTE','ELIMINACION']);
+ });
+ it('returns null on stale transition',async()=>{const {repo}=setup([]);expect(await repo.transitionDocument(profile,education,id,loading,available)).toBeNull();});
+ it.each([
+  [loading,{estado:'ELIMINACION_PENDIENTE',operacion_pendiente:'ELIMINACION'}],
+  [available,loading],
+  [loading,{...available,visible:true}],
+  [loading,{estado:'DISPONIBLE',operacion_pendiente:'CARGA'}],
+  [{estado:'ERROR_RECUPERABLE',operacion_pendiente:null},available]
+ ])('rejects invalid transition %# before SQL',async(from,to)=>{
+  const {repo,query}=setup();await expect(repo.transitionDocument(profile,education,id,from,to)).rejects.toThrow();expect(query).not.toHaveBeenCalled();
+ });
+ it('deletes only a matching pending reservation',async()=>{
+  const {repo,query}=setup();expect(await repo.deleteReservation(profile,education,id,loading)).toEqual(row);
+  const [sql,params]=query.mock.calls[0];expect(params).toEqual([profile,education,id,loading.estado,loading.operacion_pendiente]);
+  expect(sql).toMatch(/DELETE FROM public\.educacion_documentos/i);
+  expect(sql).toMatch(/perfil_id\s*=\s*\$1/i);expect(sql).toMatch(/educacion_id\s*=\s*\$2/i);expect(sql).toMatch(/d\.id\s*=\s*\$3/i);
+  expect(sql).toMatch(/d\.estado\s*=\s*\$4/i);expect(sql).toMatch(/operacion_pendiente IS NOT DISTINCT FROM \$5/i);
+ });
+ it('never directly deletes available documents',async()=>{const {repo,query}=setup();await expect(repo.deleteReservation(profile,education,id,available)).rejects.toThrow();expect(query).not.toHaveBeenCalled();});
+ it('returns null on stale deletion',async()=>{const {repo}=setup([]);expect(await repo.deleteReservation(profile,education,id,loading)).toBeNull();});
+});
