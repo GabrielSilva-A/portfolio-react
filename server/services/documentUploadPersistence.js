@@ -39,6 +39,12 @@ function createUploadPersistence({repositoryFactory=createRepository}={}){
  function transition(profile,education,id,expected,next,lock){
   return transaction(lock,repo=>repo.transitionDocument(profile,education,id,expected,next));
  }
- return {reserve,transition};
+ function get(profile,education,id,lock){
+  return transaction(lock,repo=>repo.getDocument(profile,education,id));
+ }
+ function update(profile,education,id,data,lock){
+  return transaction(lock,repo=>repo.updateMetadata(profile,education,id,data));
+ }
+ return {reserve,transition,get,update};
 }
 module.exports={createUploadPersistence};
