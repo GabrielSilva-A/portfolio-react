@@ -203,3 +203,11 @@ Regresión local confirmada en a0250f8: 768/768 pruebas, 51 archivos, 22 scripts
 - Evidencia confirmada sobre `cc8bbd4`: 21/21 pruebas unitarias, 6/6 integración HTTP loopback (bytes, eliminación, desconexión, cancelación tras recepción, redirección, 404). Regresión 889/889, 56 archivos, 24 scripts, typecheck correcto, build 174 ms, auditoría de producción cero vulnerabilidades, árbol limpio.
 - Pendientes antes de habilitar escritura real: credenciales técnicas separadas, políticas RLS, comprobación HTTPS y permisos reales, verificación de integridad y ausencia, coordinación con bloqueos y tratamiento de resultados inciertos. No se modificó Storage remoto ni se instalaron dependencias. Postman CLI no ejecutado.
 - Siguiente bloque: 6.8.6c, servicio de carga y verificación.
+
+### Cierre local 6.8.6c — Carga y verificación
+
+- Orquestador `documentUploadService.js` (072c0b9), 10 pruebas unitarias; persistencia `documentUploadPersistence.js` (ed58732), 5 pruebas unitarias. Reserva confirmada antes de escritura, verificación de MIME, tamaño y SHA-256 antes de CAS, estado oculto, conservación de reserva ante incertidumbre. Transacciones cortas READ COMMITTED, bloqueo de tabla durante reserva, lock_timeout 5s y statement_timeout 10s.
+- Integración `checkDocumentUpload.js` (ff71927) confirmada por ejecución local: reserva visible desde otra conexión antes de carga, disponibilidad oculta, recuperación ante desconexión y corrupción, rechazo de bloqueo concurrente, limpieza de fixture. PostgreSQL local real y Storage HTTP loopback simulado.
+- Regresión confirmada: 904/904 pruebas, 58 archivos, 25 scripts, typecheck correcto, build 168 ms, auditoría de producción cero vulnerabilidades, árbol limpio.
+- Pendientes: configuración y permisos reales del escritor, prueba HTTPS real, composición de producción y rutas, reconciliación conservadora ante operaciones externas inciertas. El bloqueo de sesión no constituye fencing de Storage. No se aplicaron migraciones remotas ni se añadieron dependencias. Postman CLI no ejecutado.
+- Siguiente bloque: 6.8.6d edición, eliminación y reconciliación.
