@@ -44,3 +44,23 @@ describe('Upload persistence transaction boundaries',()=>{
   expect(s.client.query).not.toHaveBeenCalled();
  });
 });
+
+describe('Metadata persistence',()=>{
+ it('reads scoped metadata using the locked connection',async()=>{
+  const s=setup();s.repo.getDocument=vi.fn(async()=>({id}));
+  expect(await s.persistence.get(p,e,id,s.lock)).toEqual({id});
+  expect(s.repo.getDocument).toHaveBeenCalledWith(p,e,id);
+  expect(s.events.at(-1)).toBe('COMMIT');
+ });
+ it('commits metadata update before returning',async()=>{
+  const s=setup();s.repo.updateMetadata=vi.fn(async()=>{s.events.push('update');return {id};});
+  expect(await s.persistence.update(p,e,id,{visible:true},s.lock)).toEqual({id});
+  expect(s.repo.updateMetadata).toHaveBeenCalledWith(p,e,id,{visible:true});
+  expect(s.events.slice(-2)).toEqual(['update','COMMIT']);
+ });
+ it('rolls back failed metadata update',async()=>{
+  const s=setup();s.repo.updateMetadata=vi.fn(async()=>{throw Error('failed');});
+  await expect(s.persistence.update(p,e,id,{visible:true},s.lock)).rejects.toMatchObject({code:'DATABASE_FAILURE'});
+  expect(s.events.at(-1)).toBe('ROLLBACK');
+ });
+});
