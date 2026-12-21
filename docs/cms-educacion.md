@@ -188,3 +188,11 @@ Regresión local confirmada en a0250f8: 768/768 pruebas, 51 archivos, 22 scripts
 - Integración local `node server/scripts/checkEducationHttp.js` (ae3a2d7): ejecución confirmada por el usuario en `portfolio_restore_test`, con roles portfolio_admin y portfolio_app, autenticación simulada y PostgreSQL real. Seguridad, persistencia, precisión, estado, visibilidad, concurrencia, timeout, FK RESTRICT de documentos y limpieza aprobados. El documento de prueba fue solo una fila SQL, sin objeto Storage.
 - Regresión final confirmada: 825/825 pruebas, 53 archivos, TypeScript correcto, 23 scripts, build 175 ms, auditoría de producción sin vulnerabilidades, árbol limpio antes de este cierre documental.
 - No se aplicaron migraciones 007–009 al remoto ni se modificó Storage. La lectura pública de trayectoria y el editor siguen pendientes; no se habilita publicación nueva. Siguiente: 6.8.6 backend de documentos.
+
+### Cierre 6.8.6a — Repositorio documental
+
+- Repositorio administrativo con consultas por perfil/formación/documento, reserva oculta del menor cupo libre (1–10), metadatos editables solo en DISPONIBLE, transiciones CAS por estado e intención nullable y eliminación condicionada de reservas pendientes.
+- Evidencia local confirmada sobre `f32a006`: 37/37 pruebas específicas; integración `node server/scripts/checkEducationDocumentRepository.js` con cuatro escenarios OK en PostgreSQL local `portfolio_restore_test`, rol `portfolio_admin`, rollback y ausencia de perfiles ficticios.
+- Regresión final: 862/862 pruebas, 54 archivos, 24 scripts, typecheck correcto, build 236 ms, cero vulnerabilidades de producción, árbol limpio.
+- Pendiente: serialización de reservas y bloqueo por documento en el servicio, evidencia de Storage antes de confirmar carga o liberar cupo, adaptador escritor y pruebas de concurrencia del flujo completo. No se realizaron operaciones remotas ni se aplicaron migraciones 007–009. Postman CLI no ejecutado.
+- Siguiente bloque: 6.8.6b, adaptador de escritura en Storage.
