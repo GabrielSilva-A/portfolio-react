@@ -8,6 +8,23 @@ const metadata={
  visible:v=>typeof v==='boolean',
  orden:v=>Number.isInteger(v)&&v>=0&&v<=2147483647
 };
+function stateKey(data){
+ if(!plain(data)||Object.keys(data).length!==2||!Object.hasOwn(data,'estado')||!Object.hasOwn(data,'operacion_pendiente'))throw new Error('Invalid document state');
+ const {estado,operacion_pendiente}=data;
+ if(estado==='DISPONIBLE'&&operacion_pendiente===null)return 'available';
+ if(estado==='CARGA_PENDIENTE'&&operacion_pendiente==='CARGA')return 'loading';
+ if(estado==='ELIMINACION_PENDIENTE'&&operacion_pendiente==='ELIMINACION')return 'deleting';
+ if(estado==='ERROR_RECUPERABLE'&&operacion_pendiente==='CARGA')return 'loadError';
+ if(estado==='ERROR_RECUPERABLE'&&operacion_pendiente==='ELIMINACION')return 'deleteError';
+ throw new Error('Invalid document state');
+}
+const transitions={
+ available:['deleting'],
+ loading:['available','loadError'],
+ loadError:['available','loadError'],
+ deleting:['deleteError'],
+ deleteError:['deleteError']
+};
 function createRepository(poolProvider){
  if(typeof poolProvider!=='function')throw new Error('Admin pool provider required');
  const query=(sql,params)=>poolProvider().query(sql,params);
@@ -51,6 +68,20 @@ function createRepository(poolProvider){
    ' FROM public.educacion e WHERE e.id=d.educacion_id AND e.perfil_id = $1 AND d.educacion_id = $2 AND d.id = $3 AND d.estado = \'DISPONIBLE\' RETURNING d.*',
    [profileId,educationId,id,...pairs.map(([,v])=>v)]);
  }
- return {listDocuments,getDocument,reserveDocument,updateMetadata};
+ // The caller must hold the document lock and establish lifecycle evidence.
+ const condition=' AND d.id = $3 AND d.estado = $4 AND d.operacion_pendiente IS NOT DISTINCT FROM $5';
+ async function transitionDocument(profileId,educationId,id,expected,next){
+  scope(profileId,educationId,id);
+  if(!transitions[stateKey(expected)].includes(stateKey(next)))throw new Error('Invalid document transition');
+  return one('UPDATE public.educacion_documentos d SET estado = $6, operacion_pendiente = $7, visible = false FROM public.educacion e'+scoped+' AND e.id=d.educacion_id'+condition+' RETURNING d.*',
+   [profileId,educationId,id,expected.estado,expected.operacion_pendiente,next.estado,next.operacion_pendiente]);
+ }
+ async function deleteReservation(profileId,educationId,id,expected){
+  scope(profileId,educationId,id);
+  if(stateKey(expected)==='available')throw new Error('Cannot delete available document');
+  return one('DELETE FROM public.educacion_documentos d USING public.educacion e'+scoped+' AND e.id=d.educacion_id'+condition+' AND d.visible = false RETURNING d.*',
+   [profileId,educationId,id,expected.estado,expected.operacion_pendiente]);
+ }
+ return {listDocuments,getDocument,reserveDocument,updateMetadata,transitionDocument,deleteReservation};
 }
 module.exports={createRepository};
